@@ -26,8 +26,10 @@
     "mode": "mixed",
     "detail": "Sun, Moon and target positions are calculated locally. Optional cloud forecasts come from Open-Meteo only when requested."
   },
-  "result_directory": {
-    "path": "canadian-dark-hours/",
-    "title": "Summer and winter dark hours in 13 Canadian capitals"
-  }
+  "use_cases": [
+    {
+      "title": "Summer and winter dark hours in 13 Canadian capitals",
+      "path": "canadian-dark-hours/"
+    }
+  ]
 }
