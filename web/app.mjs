@@ -3,6 +3,8 @@ import {bearing, dateAt, plan, observingSessions} from './model.mjs';
 import {locations, matchingLocations, regions, sourceDate} from './location-search.mjs';
 import {photoPlaces} from './photo-places.mjs';
 import {photographyWeek, cloudForWindow, cloudSummary} from './photography.mjs';
+import {darknessFortnight, durationText} from './dark-nights.mjs';
+import {capitals} from './capitals.mjs';
 const $ = id => document.getElementById(id);
 let current = null;
 let clock = null;
@@ -57,6 +59,8 @@ function build() {
   if(photoPlace)tideLink.searchParams.set('photo_place',photoPlace.id);
   tideLink.searchParams.set('day_date',settings.date);tideLink.searchParams.set('mode','day');$('tide-link').href=tideLink.href;
   current = plan(globalThis.Astronomy, settings);
+  current.darkNights = darknessFortnight(globalThis.Astronomy, settings);
+  renderDarkNights();
   photoWindows = photographyWeek(globalThis.Astronomy, settings);
   cloudHourly = null; cloudRequest++;
   $('cloud-status').textContent = 'Solar windows are calculated locally. Cloud forecasts load only when requested.';
@@ -85,6 +89,34 @@ function build() {
   renderTargets();
   renderSessions();
   graph();
+}
+
+function renderDarkNights() {
+  const stamp = new Intl.DateTimeFormat('en-CA', { timeZone: current.settings.zone, month: 'short',
+    day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'shortOffset' });
+  const length = row => row.longest ? row.longest[1] - row.longest[0] : 0;
+  const best = current.darkNights.reduce((a, b) => length(b) > length(a) ? b : a);
+  $('night-ranking').textContent = best.longest
+    ? 'Longest continuous window for ' + current.settings.name + ': ' + durationText(length(best)) + ' on the night starting ' + best.date + '.'
+    : 'No Moon-down astronomical darkness in the dates shown for ' + current.settings.name + '.';
+  $('night-rows').replaceChildren(...current.darkNights.map(night => {
+    const row = document.createElement('tr');
+    const view = document.createElement('button');
+    view.type = 'button';
+    view.textContent = night.date;
+    view.addEventListener('click', () => {
+      // Keep every site, lens and horizon setting for the calculated location.
+      $('date').value = night.date;
+      $('planner').requestSubmit();
+    });
+    row.insertCell().append(view);
+    row.insertCell().textContent = durationText(night.darkMs);
+    row.insertCell().textContent = durationText(night.moonDownDarkMs);
+    row.insertCell().textContent = night.longest
+      ? stamp.format(night.longest[0]) + ' – ' + stamp.format(night.longest[1]) + ' (' + durationText(length(night)) + ')'
+      : night.darkMs ? 'Moon up throughout darkness' : 'No astronomical darkness';
+    return row;
+  }));
 }
 
 function renderSessions() {
@@ -290,7 +322,7 @@ $('time').addEventListener('input', graph);
 new ResizeObserver(graph).observe($('graph'));
 $('export').addEventListener('click', () => {
   const {settings, dark, frame, moonPhase, moonLight, targets} = current;
-  const record = {settings, photography:photoWindows.map(w=>({...w,cloudCoverPercent:cloudForWindow(cloudHourly,w)})), maximumForecastCloudPercent:$('session-cloud').value==='any'?null:Number($('session-cloud').value), sessionMinutes: Number($('duration').value), requireMoonBelow: $('moon-rule').value === 'down', sessions, dark, frame, moonPhase, moonLight, targets, timing:'Unix milliseconds, UTC', source:'Astronomy Engine 2.1.19; fixed J2000 object catalogue; optional Open-Meteo forecast'};
+  const record = {settings, darkNights:current.darkNights, photography:photoWindows.map(w=>({...w,cloudCoverPercent:cloudForWindow(cloudHourly,w)})), maximumForecastCloudPercent:$('session-cloud').value==='any'?null:Number($('session-cloud').value), sessionMinutes: Number($('duration').value), requireMoonBelow: $('moon-rule').value === 'down', sessions, dark, frame, moonPhase, moonLight, targets, timing:'Unix milliseconds, UTC', source:'Astronomy Engine 2.1.19; fixed J2000 object catalogue; optional Open-Meteo forecast'};
   const href = URL.createObjectURL(new Blob([JSON.stringify(record, null, 2)], {type:'application/json'}));
   const a = Object.assign(document.createElement('a'), {href, download:'nightfinder-' + settings.date + '.json'});
   a.click();
@@ -311,6 +343,18 @@ for(const p of photoPlaces)$('photo-place').add(new Option(p.name,p.id));
 function usePhotoPlace(id){const p=photoPlaces.find(x=>x.id===id);if(!p)return;$('photo-place').value=p.id;$('site').value='custom';$('lat').value=p.lat;$('lon').value=p.lon;$('zone').value=p.zone;$('horizon-name').value=p.name;$('use-horizon').checked=false;$('photo-place-note').textContent=p.note;$('photo-place-source').href=p.source;$('photo-place-source').hidden=false;$('horizon-status').textContent='Photography preset loaded. Save site and horizon to keep this location in this browser.';const link=new URL('https://coolcode.ca/tide-and-dark/');link.search=new URLSearchParams({photo_place:p.id,day_date:$('date').value,mode:'day'});$('tide-link').href=link.href;}
 $('photo-place').onchange=()=>{usePhotoPlace($('photo-place').value);try{build();}catch(e){status(e.message,true)}};
 const query = new URLSearchParams(location.search);
+const capital = Object.hasOwn(capitals, query.get('capital')) && capitals[query.get('capital')];
+if (capital) {
+  $('region').value = capital.province;
+  $('place-search').value = capital.name.split(', ')[0];
+  showLocations();
+  $('site').value = String(capital.id);
+  preset();
+  const day = query.get('date') || '';
+  $('date').value = /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= '1900-01-01' && day <= '2100-12-30'
+    && Number.isFinite(Date.parse(day + 'T12:00:00Z')) && new Date(day + 'T12:00:00Z').toISOString().startsWith(day)
+    ? day : dateAt(new Date(), capital.zone);
+}
 const linkedPlace = photoPlaces.find(place => place.id === query.get('photo_place'));
 if (linkedPlace) {
   usePhotoPlace(linkedPlace.id);

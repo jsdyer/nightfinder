@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./style.css?v=sky-summary">
   <script defer src="./astronomy.js"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
-  <script type="module" src="./app.mjs?v=sky-summary"></script>
+  <script type="module" src="./app.mjs?v=dark-nights"></script>
 </head>
 <body>
   <header class="mast">
@@ -20,7 +20,7 @@
       <div class="hero">
         <div><h1>Canadian Night Sky Planner</h1>
           <p>Find tonight’s dark hours, Moon phase and targets for stargazing or astrophotography.</p>
-          <div class="sky-actions"><a href="#place-search">Choose your community</a><a href="?photo_place=peggys-cove#sky-summary">See Peggy’s Cove tonight</a></div>
+          <div class="sky-actions"><a href="#place-search">Choose your community</a><a href="?photo_place=peggys-cove#sky-summary">See Peggy’s Cove tonight</a><a href="./canadian-dark-hours/">Compare summer and winter dark hours</a></div>
         </div>
         <pre class="terminal" aria-hidden="true">  .    *         .
       .     _✦_
@@ -63,6 +63,15 @@
       <div class="row"><button class="primary" type="submit">Calculate sky</button><p id="status" role="status">Calculations run on your device.</p></div>
     </form>
     <div id="results" hidden>
+
+      <section class="panel" id="dark-nights" aria-labelledby="dark-nights-title">
+        <h2 id="dark-nights-title">Compare 14 nights of Moon-down darkness</h2>
+        <p>Find an uninterrupted stretch for faint targets. Each row follows your observing site from local noon to the next noon. Choose a night to see its targets and sky chart.</p>
+        <p id="night-ranking" role="status"></p>
+        <div class="scroll"><table><thead><tr><th>Night starting</th><th>Astronomical darkness</th><th>Moon down during darkness</th><th>Longest uninterrupted Moon-down window, local time</th></tr></thead><tbody id="night-rows"></tbody></table></div>
+        <p class="muted">The Sun’s centre must be below −18° and the Moon’s centre below the geometric horizon. Terrain, refraction, cloud and artificial sky glow can affect what you see.</p>
+        <a href="./canadian-dark-hours/">Compare June and December dark hours in 13 Canadian capitals</a>
+      </section>
 
       <section class="panel" id="photography" aria-labelledby="photo-title">
         <h2 id="photo-title">Seven days of golden and blue light</h2>

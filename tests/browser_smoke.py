@@ -19,6 +19,17 @@ def main():
     page.goto(f'http://127.0.0.1:{server.server_port}/nightfinder/')
     expect(page.get_by_role('heading', level=1)).to_have_text('Canadian Night Sky Planner')
     expect(page.locator('#sky-summary')).to_be_visible()
+    page.get_by_role('link', name='Compare summer and winter dark hours').click()
+    expect(page.locator('tbody tr')).to_have_count(13)
+    page.get_by_role('link', name='Iqaluit on 2027-06-21', exact=False).click()
+    expect(page.locator('#night-rows tr')).to_have_count(14)
+    expect(page.locator('#sky-title')).to_have_text('Iqaluit, NU · night of 2027-06-21')
+    expect(page.locator('#night-rows tr').first).to_contain_text('No astronomical darkness')
+    page.locator('#night-rows').get_by_role('button', name='2027-06-23').click()
+    expect(page.locator('#sky-title')).to_have_text('Iqaluit, NU · night of 2027-06-23')
+    with page.expect_download() as darkdl: page.locator('#export').click()
+    nights=json.loads(Path(darkdl.value.path()).read_text())['darkNights']
+    assert len(nights)==14 and nights[0]['date']=='2027-06-23' and nights[0]['darkMs']==0
     page.get_by_role('link', name='See Peggy’s Cove tonight').click()
     expect(page.locator('#sky-title')).to_contain_text('Peggy’s Cove')
     expect(page.locator('#photo-place')).to_have_value('peggys-cove')

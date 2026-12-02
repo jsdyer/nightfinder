@@ -12,6 +12,12 @@ Read the opening summary for your site’s dark hours and Moon phase, then chang
 
 The catalogue card is maintained in [tool.json](tool.json). Its practical example appears in the marked excerpt above.
 
+## Comparing observing nights
+
+The 14-night table intersects astronomical darkness (Sun centre below −18°) with the Moon’s centre below a zero-degree geometric horizon. Astronomy Engine finds the altitude crossings for each local noon-to-noon interval. The table distinguishes total overlap from the longest continuous stretch and links each night to the target planner. The JSON export includes every overlapping interval in UTC milliseconds. Times ignore clouds, refraction, terrain and the user’s target-specific visibility constraints.
+
+The [June and December 2027 comparison](https://coolcode.ca/nightfinder/canadian-dark-hours/) uses the same algorithm and supplies dated plans for all 13 provincial and territorial capitals.
+
 ## Canadian place search
 
 The offline gazetteer uses community centres from the [GeoNames cities500 export](https://download.geonames.org/export/dump/), adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The edition date appears under “How Nightfinder calculates the sky”. The November 19, 2026 edition offers 3,527 choices across all ten provinces and three territories, including original local presets. GeoNames supplies the time zone for each place. An observer can adjust the coordinates for a campsite or switch to custom coordinates anywhere. The date belongs to the observing site, and the browser supplies its IANA time-zone rules, including Newfoundland’s half-hour offset and regional daylight saving changes.
@@ -20,7 +26,7 @@ Run `python3 scripts/update_places.py` to regenerate the gazetteer from the curr
 
 ## Build
 
-Run `node --test tests/*.test.mjs` to check session selection. Run `python3 scripts/build.py` and `python3 -m http.server 8000 --directory dist`. Open http://localhost:8000/. The build pins and checks the integrity of [Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy), under its bundled MIT notice. GitHub Pages serves the compiled directory. The calculations run in your browser. Loading the optional cloud forecast sends coordinates to Open-Meteo.
+Run `python3 scripts/build.py` to generate the site, then `node --test tests/*.test.mjs` to check calculations. Preview with `python3 -m http.server 8000 --directory dist`. Open http://localhost:8000/. The build pins and checks the integrity of [Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy), under its bundled MIT notice. GitHub Pages serves the compiled directory. The calculations run in your browser. Loading the optional cloud forecast sends coordinates to Open-Meteo.
 
 ## Methods
 

@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 import shutil
 import tarfile
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "2.1.19"
@@ -26,6 +27,7 @@ def main():
         shutil.rmtree(target)
     shutil.copytree(ROOT / "web", target)
     (target / "astronomy.js").write_bytes(engine)
+    subprocess.run(["node", str(ROOT / "scripts/dark-hours.mjs")], check=True)
     print(f"Built Nightfinder with Astronomy Engine {VERSION}.")
 
 

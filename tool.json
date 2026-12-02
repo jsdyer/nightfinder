@@ -1,7 +1,7 @@
 {
   "id": "nightfinder",
   "title": "Nightfinder",
-  "description": "Plan cloud-aware observing sessions and golden-hour photography, with saved locations, horizon obstructions and coastal presets.",
+  "description": "Compare 14 nights of Moon-down darkness, plan target sessions around a local horizon and find golden-hour photography windows.",
   "category": "field-kit",
   "tags": [
     "astronomy",
@@ -25,5 +25,9 @@
   "data_info": {
     "mode": "mixed",
     "detail": "Sun, Moon and target positions are calculated locally. Optional cloud forecasts come from Open-Meteo only when requested."
+  },
+  "result_directory": {
+    "path": "canadian-dark-hours/",
+    "title": "Summer and winter dark hours in 13 Canadian capitals"
   }
 }
