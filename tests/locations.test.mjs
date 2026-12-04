@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {locations, matchingLocations, regions} from '../web/location-search.mjs';
-import {nightBounds} from '../web/model.mjs';
+import {localFormatter} from '../web/local-time.mjs';
+import {nightBounds, dateAt} from '../web/model.mjs';
 
 test('searches every province and territory offline and handles accented place names', () => {
   assert.deepEqual(new Set(locations.map(place => place.province)), new Set(Object.keys(regions)));
@@ -22,4 +23,32 @@ test('local noons respect Newfoundland half hours, DST transitions and territori
   assert.equal(new Date(bounds('Whitehorse', 'YT', '2026-01-15')[0]).getUTCHours(), 19);
   assert.equal(new Date(bounds('Iqaluit', 'NU', '2026-01-15')[0]).getUTCHours(), 17);
   assert.equal(new Date(bounds('Cambridge Bay', 'NU', '2026-01-15')[0]).getUTCHours(), 19);
+});
+
+test('Vancouver keeps UTC−7 after the final spring change, while Alberta and the NWT keep UTC−6', () => {
+  const zone = 'America/Vancouver';
+  const hours = (date, tz = zone) => {
+    const [start,end] = nightBounds(date,tz);
+    return (end-start)/3600000;
+  };
+  assert.equal(hours('2025-11-01'),25);
+  assert.equal(hours('2026-03-07'),23);
+  assert.equal(hours('2026-10-31'),24);
+  for (const tz of ['America/Edmonton','America/Inuvik','America/Yellowknife']) {
+    assert.equal(hours('2026-10-31',tz),24);
+    assert.equal(new Date(nightBounds('2027-01-10',tz)[0]).getUTCHours(),18);
+  }
+  assert.equal(hours('2026-10-31','America/Cambridge_Bay'),25);
+  assert.equal(new Date(nightBounds('2027-01-10',zone)[0]).toISOString(),'2027-01-10T19:00:00.000Z');
+  assert.equal(dateAt(new Date('2027-01-11T07:01Z'),zone),'2027-01-11');
+  const clock = localFormatter('en-CA',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  assert.equal(clock.format(new Date('2026-03-08T09:59Z')),'01:59');
+  assert.equal(clock.format(new Date('2026-03-08T10:00Z')),'03:00');
+});
+
+test('every public place link identifies one location in its regional search results', () => {
+  assert.ok(locations.length > 3500);
+  assert.equal(new Set(locations.map(p => p.display)).size, locations.length);
+  for (const p of locations)
+    assert.ok(matchingLocations(p.name.slice(0,-4),p.province).slice(0,60).includes(p),p.display);
 });

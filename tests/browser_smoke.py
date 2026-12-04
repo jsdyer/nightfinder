@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 import json, shutil, tempfile, threading
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
@@ -16,7 +17,41 @@ def main():
    with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=__import__('os').environ.get('CHROMIUM_PATH'));page=browser.new_page(viewport={'width':1280,'height':900});errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
-    page.goto(f'http://127.0.0.1:{server.server_port}/nightfinder/')
+    base=f'http://127.0.0.1:{server.server_port}/nightfinder/'
+    page.set_viewport_size({'width':320,'height':700})
+    page.goto(base+'?community=Vancouver%2C+BC&date=2027-01-10#sky-summary')
+    expect(page.locator('#sky-title')).to_have_text('Vancouver, BC · night of 2027-01-10')
+    expect(page.locator('#night-rows tr').first).to_contain_text('GMT-7')
+    expect(page.locator('#photo-rows tr').first).to_contain_text('GMT-7')
+    expect(page.locator('#moon-down')).to_contain_text('10 h 29 min')
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.locator('#date').fill('2027-01-11')
+    expect(page.locator('#export')).to_be_hidden()
+    expect(page.locator('#sky-summary')).to_be_hidden()
+    page.get_by_role('button',name='Calculate sky').click()
+    page.locator('#share-night').click()
+    expect(page.locator('#sky-title')).to_have_text('Vancouver, BC · night of 2027-01-11')
+    page.locator('#lat').fill('49.23456')
+    page.get_by_role('button',name='Calculate sky').click()
+    assert page.locator('#share-night').get_attribute('href') is None
+    assert '49.23456' not in page.locator('#tide-link').get_attribute('href')
+    for key,code in [('vancouver','07735'),('point-atkinson','07795'),('victoria','07120'),('tofino','08615'),('halifax','00490'),('yarmouth','00365'),('saint-john','00065')]:
+     page.goto(base+'?tide_station='+key+'&date=2027-01-10#photography')
+     expect(page.locator('#photo-site')).to_contain_text(code)
+     if key=='vancouver':
+      expect(page.locator('#lat')).to_have_value('49.2863')
+      expect(page.locator('#lon')).to_have_value('-123.0997')
+     params=parse_qs(urlsplit(page.locator('#tide-link').get_attribute('href')).query)
+     assert params=={'mode':['day'],'day_station':[key],'day_date':['2027-01-10']}
+    for capital in ['AB','NT']:
+     page.goto(base+'?capital='+capital+'&date=2027-01-10')
+     expect(page.locator('#photo-rows tr').first).to_contain_text('GMT-6')
+    for bad in ['tide_station=unknown','community=unknown','date=2027-02-30']:
+     page.goto(base+'?'+bad)
+     expect(page.locator('#status.error')).to_be_visible()
+     expect(page.locator('#results')).to_be_hidden()
+    page.set_viewport_size({'width':1280,'height':900})
+    page.goto(base)
     expect(page.get_by_role('heading', level=1)).to_have_text('Canadian Night Sky Planner')
     expect(page.locator('#sky-summary')).to_be_visible()
     page.get_by_role('link', name='Compare summer and winter dark hours').click()

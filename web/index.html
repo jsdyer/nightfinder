@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./style.css?v=sky-summary">
   <script defer src="./astronomy.js"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
-  <script type="module" src="./app.mjs?v=dark-nights"></script>
+  <script type="module" src="./app.mjs?v=linked-nights"></script>
 </head>
 <body>
   <header class="mast">
@@ -20,7 +20,7 @@
       <div class="hero">
         <div><h1>Canadian Night Sky Planner</h1>
           <p>Find tonight’s dark hours, Moon phase and targets for stargazing or astrophotography.</p>
-          <div class="sky-actions"><a href="#place-search">Choose your community</a><a href="?photo_place=peggys-cove#sky-summary">See Peggy’s Cove tonight</a><a href="./canadian-dark-hours/">Compare summer and winter dark hours</a></div>
+          <div class="sky-actions"><a href="#place-search">Choose your community</a><a href="?photo_place=peggys-cove#sky-summary">See Peggy’s Cove tonight</a><a href="?community=Vancouver%2C+BC#sky-summary">See Vancouver tonight</a><a href="./canadian-dark-hours/">Compare summer and winter dark hours</a></div>
         </div>
         <pre class="terminal" aria-hidden="true">  .    *         .
       .     _✦_
@@ -33,15 +33,18 @@
   <main class="wrap">
     <section id="sky-summary" aria-labelledby="sky-title" tabindex="-1" hidden>
       <h2 id="sky-title">Night sky summary</h2>
+      <p id="sky-zone" class="muted"></p>
       <dl class="stats">
         <div><dt>Astronomical dark</dt><dd id="dark"></dd></div>
-        <div><dt>Moon at mid-night</dt><dd id="moon"></dd></div>
+        <div><dt>Moon near midnight</dt><dd id="moon"></dd></div>
         <div><dt>Horizontal × vertical frame</dt><dd id="fov"></dd></div>
       </dl>
+      <p id="moon-down"></p>
+      <a id="share-night" hidden>Link to this place and date only</a>
     </section>
     <form id="planner" class="panel">
       <h2>Plan a night</h2>
-      <p class="muted">Search Canadian communities across all 13 provinces and territories, or enter your own observing coordinates.</p>
+      <p class="muted">Search over 3,500 Canadian locations across all 13 provinces and territories, or enter your own observing coordinates.</p>
       <label>Coastal photography preset <select id="photo-place"><option value="">Choose a photography place…</option></select></label><p id="photo-place-note" class="muted"></p><a id="photo-place-source" hidden href="https://natural-resources.canada.ca/">Official coordinate source</a>
       <div class="fields">
         <label>Province or territory <select id="region"><option value="">All of Canada</option></select></label>
@@ -75,6 +78,7 @@
 
       <section class="panel" id="photography" aria-labelledby="photo-title">
         <h2 id="photo-title">Seven days of golden and blue light</h2>
+        <p id="photo-site"></p>
         <p class="muted">Starting at local noon on your selected date. Golden light uses a geometric Sun altitude of −4° to +6°; blue hour uses −6° to −4°. Terrain, weather and your subject affect the actual light.</p>
         <button type="button" id="load-clouds">Load cloud forecast for these coordinates</button>
         <p id="cloud-status" class="muted" role="status"></p>
@@ -108,7 +112,7 @@
       </section>
     </div>
     <section class="panel"><h2>Light on the Moon</h2><p>Choose a named lunar crater and compare low-angle sunlight with the Moon’s height from Langley or Halifax.</p><a id="crater-light" href="https://coolcode.ca/otherworldnames/crater-light/?feature=1296">Open Crater Light for Copernicus</a></section>
-    <details class="panel"><summary>How Nightfinder calculates the sky</summary><p>Charts run from local noon to the following noon. Dark intervals are calculated from the geometric Sun altitude crossing −18°. The Moon and planets use topocentric positions. Deep sky targets use J2000 equatorial coordinates transformed to the date of your observation. Target windows and peak times use samples every six minutes.</p><p>Framing uses the specified sensor and focal length with a rectilinear lens. Catalogued sizes are approximate and assume you can turn the camera. Obstructions use your supplied profile; narrow buildings and short gaps can fall between six-minute samples. Times are approximate and no atmospheric refraction is applied. Check terrain, light pollution and cloud separately before travelling.</p><p>Community centre coordinates and IANA time zones are adapted from <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Gazetteer edition <span id="edition"></span>. Local times use your browser’s time-zone rules. Use custom coordinates for your exact observing site.</p><p><a href="https://github.com/cosinekitty/astronomy">Astronomy Engine 2.1.19 and MIT licence</a> · <a href="https://simbad.cds.unistra.fr/simbad/">SIMBAD catalogue</a> · <a href="https://weather.gc.ca/">Canadian weather</a></p></details>
+    <details class="panel"><summary>How Nightfinder calculates the sky</summary><p>Charts run from local noon to the following noon. Dark intervals are calculated from the geometric Sun altitude crossing −18°. The Moon and planets use topocentric positions. Deep sky targets use J2000 equatorial coordinates transformed to the date of your observation. Target windows and peak times use samples every six minutes.</p><p>Framing uses the specified sensor and focal length with a rectilinear lens. Catalogued sizes are approximate and assume you can turn the camera. Obstructions use your supplied profile; narrow buildings and short gaps can fall between six-minute samples. Times are approximate and no atmospheric refraction is applied. Check terrain, light pollution and cloud separately before travelling.</p><p>Community centre coordinates and IANA time zones are adapted from <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Gazetteer edition <span id="edition"></span>. Local times use your browser’s time-zone rules with the <a href="https://news.gov.bc.ca/releases/2026AG0013-000209">March 2026 switch to year-round UTC−7</a> applied to America/Vancouver. Older browsers also get year-round UTC−6 after the 2026 spring change for <a href="https://www.alberta.ca/albertas-new-time-system-abt">Edmonton</a> and the <a href="https://www.gov.nt.ca/en/newsroom/northwest-territories-ends-seasonal-time-change">Northwest Territories</a>. Linked tide stations use the public coordinates in <a href="https://github.com/jsdyer/tide-and-dark/blob/main/web/daylight-config.json">Tide &amp; Dark’s station list</a>. Use custom coordinates for your exact observing site.</p><p><a href="https://github.com/cosinekitty/astronomy">Astronomy Engine 2.1.19 and MIT licence</a> · <a href="https://simbad.cds.unistra.fr/simbad/">SIMBAD catalogue</a> · <a href="https://weather.gc.ca/">Canadian weather</a></p></details>
   </main>
   <footer><div class="wrap"><span>CoolCode · Nightfinder</span><a href="/report/?tool=nightfinder">Report an issue</a><a href="https://github.com/jsdyer/nightfinder">Source code</a></div></footer>
 </body>

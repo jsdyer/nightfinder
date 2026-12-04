@@ -1,15 +1,17 @@
 import {parseHorizon,horizonAt,clearance,readProfiles} from './horizon.mjs';
+import {localFormatter} from './local-time.mjs';
 import {bearing, dateAt, plan, observingSessions} from './model.mjs';
 import {locations, matchingLocations, regions, sourceDate} from './location-search.mjs';
 import {photoPlaces} from './photo-places.mjs';
 import {photographyWeek, cloudForWindow, cloudSummary} from './photography.mjs';
 import {darknessFortnight, durationText} from './dark-nights.mjs';
+import {tideStations} from './tide-stations.mjs';
 import {capitals} from './capitals.mjs';
 const $ = id => document.getElementById(id);
 let current = null;
 let clock = null;
 let sessions = [];
-let first = true;
+let first = true, chosenDate = false;
 const horizonKey='coolcode:nightfinder:horizons:v1';
 let profiles=[];try{profiles=readProfiles(localStorage.getItem(horizonKey));}catch{}
 let photoWindows = [], cloudHourly = null, cloudRequest = 0;
@@ -27,7 +29,7 @@ function preset() {
   $('lat').value = lat;
   $('lon').value = lon;
   $('zone').value = zone;
-  if (first || !$('date').value) $('date').value = dateAt(new Date(), zone);
+  if (!chosenDate || !$('date').value) $('date').value = dateAt(new Date(), zone);
   first = false;
 }
 
@@ -35,7 +37,7 @@ function build() {
   if (!globalThis.Astronomy) throw new Error('Astronomy Engine did not load. Reload this page.');
   const zone = $('zone').value.trim();
   try {
-    clock = new Intl.DateTimeFormat('en-CA', {timeZone: zone, hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+    clock = localFormatter('en-CA', {timeZone: zone, hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
   } catch {
     throw new Error('Enter a valid IANA time zone, such as America/Halifax.');
   }
@@ -56,7 +58,21 @@ function build() {
   $('photo-place-note').textContent=photoPlace?.note||'';
   $('photo-place-source').hidden=!photoPlace;if(photoPlace)$('photo-place-source').href=photoPlace.source;
   const tideLink=new URL('https://coolcode.ca/tide-and-dark/');
-  if(photoPlace)tideLink.searchParams.set('photo_place',photoPlace.id);
+  const community = locations[$('site').value];
+  const station = tideStations.find(p => p.lat === settings.lat && p.lon === settings.lon && p.zone === zone);
+  const nearby = station || tideStations.find(p =>
+    community?.name === (p.id === 'victoria' ? 'Victoria' : p.name) + ', ' + p.province);
+  if (photoPlace) tideLink.searchParams.set('photo_place', photoPlace.id);
+  else if (nearby) tideLink.searchParams.set('day_station', nearby.id);
+  $('tide-link').textContent = photoPlace ? 'Match coastal photography with Tide & Dark'
+    : nearby ? 'Open ' + nearby.name + ' tides for this date' : 'Choose a coastal station in Tide & Dark for this date';
+
+  // Share only known public sites. Private coordinates, horizons and camera settings stay local.
+  const place = community ? {community: community.display} : station ? {tide_station: station.id}
+    : photoPlace ? {photo_place: photoPlace.id} : null;
+  $('share-night').hidden = !place;
+  if (place) $('share-night').href = '?' + new URLSearchParams({...place, date:settings.date}) + '#sky-summary';
+  else $('share-night').removeAttribute('href');
   tideLink.searchParams.set('day_date',settings.date);tideLink.searchParams.set('mode','day');$('tide-link').href=tideLink.href;
   current = plan(globalThis.Astronomy, settings);
   current.darkNights = darknessFortnight(globalThis.Astronomy, settings);
@@ -68,7 +84,7 @@ function build() {
   renderPhotography();
   const craterLink = new URL('https://coolcode.ca/otherworldnames/crater-light/');
   craterLink.searchParams.set('feature', '1296');
-  const craterSite = {'Langley, BC': 'langley', 'Halifax, NS': 'halifax'}[name];
+  const craterSite = community && {'Langley, BC': 'langley', 'Halifax, NS': 'halifax'}[name];
   if (craterSite) {
     craterLink.searchParams.set('site', craterSite);
     craterLink.searchParams.set('date', settings.date);
@@ -78,8 +94,17 @@ function build() {
   $('dark').textContent = current.dark.length ? current.dark.map(span).join(' · ') : 'No astronomical darkness';
   $('moon').textContent = moonPhases[Math.round(current.moonPhase / 45) % 8] + ' · ' + Math.round(100 * current.moonLight) + '% lit';
   $('fov').textContent = degrees(current.frame.width) + ' × ' + degrees(current.frame.height);
+  const previousTarget = $('target').value;
   $('target').replaceChildren(...current.targets.map(item => new Option(item.name, item.id)));
+  if (current.targets.some(target => target.id === previousTarget)) $('target').value = previousTarget;
   $('sky-title').textContent = settings.name + ' · night of ' + settings.date;
+  const night = current.darkNights[0];
+  $('moon-down').textContent = night.longest
+    ? 'Longest dark stretch with the Moon below the horizon · ' + span(night.longest) +
+      ' (' + durationText(night.longest[1] - night.longest[0]) + ')'
+    : night.darkMs ? 'The Moon stays up throughout astronomical darkness.' : '';
+  $('sky-zone').textContent = 'Local times · ' + zone;
+  $('photo-site').textContent = name + ' · ' + settings.date + ' · ' + zone;
   $('sky-summary').hidden = false;
   $('results').hidden = false;
   const firstDark = current.samples.findIndex(item => item.sun < -18);
@@ -92,7 +117,7 @@ function build() {
 }
 
 function renderDarkNights() {
-  const stamp = new Intl.DateTimeFormat('en-CA', { timeZone: current.settings.zone, month: 'short',
+  const stamp = localFormatter('en-CA', { timeZone: current.settings.zone, month: 'short',
     day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'shortOffset' });
   const length = row => row.longest ? row.longest[1] - row.longest[0] : 0;
   const best = current.darkNights.reduce((a, b) => length(b) > length(a) ? b : a);
@@ -106,6 +131,7 @@ function renderDarkNights() {
     view.textContent = night.date;
     view.addEventListener('click', () => {
       // Keep every site, lens and horizon setting for the calculated location.
+      chosenDate = true;
       $('date').value = night.date;
       $('planner').requestSubmit();
     });
@@ -124,7 +150,7 @@ function renderSessions() {
   const duration = Number($('duration').value), moonBelow = $('moon-rule').value === 'down';
   const maximum=$('session-cloud').value;
   sessions = observingSessions(current, duration, moonBelow,maximum==='any'?null:{maximum:Number(maximum),summary:window=>cloudSummary(cloudHourly,window)});
-  const stamp = new Intl.DateTimeFormat('en-CA', {timeZone: current.settings.zone, month: 'short', day: 'numeric',
+  const stamp = localFormatter('en-CA', {timeZone: current.settings.zone, month: 'short', day: 'numeric',
     hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'shortOffset'});
   $('session-status').textContent = sessions.length
     ? sessions.length + ' targets have a continuous ' + duration + '-minute window. Select a target to inspect its start on the chart.'
@@ -152,7 +178,7 @@ function renderSessions() {
 }
 
 function renderPhotography() {
-  const format = new Intl.DateTimeFormat('en-CA',{timeZone:current.settings.zone,month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'shortOffset'});
+  const format = localFormatter('en-CA',{timeZone:current.settings.zone,month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'shortOffset'});
   $('photo-rows').replaceChildren(...photoWindows.map(window=>{
     const row=document.createElement('tr');
     row.insertCell().textContent=window.kind+' · '+window.phase;
@@ -304,6 +330,26 @@ $('edition').textContent = sourceDate;
 showLocations();
 $('site').addEventListener('change', preset);
 for (const field of ['lat','lon','zone']) $(field).addEventListener('input', () => { $('site').value = 'custom';$('use-horizon').checked=false;$('horizon-status').textContent='Location changed. Re-enable or load the appropriate horizon profile for this site.'; });
+function invalidatePlan() {
+  current = null;
+  cloudRequest++;
+  $('sky-summary').hidden = true;
+  $('share-night').removeAttribute('href');
+  $('results').hidden = true;
+  status('Settings changed. Choose Calculate sky to update the plan.');
+}
+$('planner').addEventListener('input', event => {
+  const id = event.target.id;
+  if (id === 'saved-horizons') return;
+  if (id === 'date') chosenDate = Boolean($('date').value);
+  if (['lat','lon','zone','site','place-search','region'].includes(id)) {
+    clearPreset();
+    if (id === 'zone' && !chosenDate) {
+      try { $('date').value = dateAt(new Date(), $('zone').value.trim()); } catch { /* still typing */ }
+    }
+  }
+  invalidatePlan();
+});
 $('planner').addEventListener('submit', event => {
   event.preventDefault();
   try {
@@ -328,37 +374,75 @@ $('export').addEventListener('click', () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(href), 1000);
 });
-window.addEventListener('load', () => {
-  try { build(); } catch (error) {status(error.message, true);}
-}, {once:true});
-
 function showProfiles(){const before=$('saved-horizons').value;$('saved-horizons').replaceChildren(new Option('Choose a saved site…',''),...profiles.map((p,i)=>new Option(p.name,String(i))));if(profiles[Number(before)]&&before!=='')$('saved-horizons').value=before;}
 function persistProfiles(){try{localStorage.setItem(horizonKey,JSON.stringify(profiles));return true;}catch{$('horizon-status').textContent='Browser storage is unavailable. The active horizon still works for this visit; export the plan to keep it.';return false;}}
 $('save-horizon').onclick=()=>{try{parseHorizon($('horizon-points').value);const name=$('horizon-name').value.trim();if(!name)throw Error('Name this horizon profile first.');const lat=$('lat').valueAsNumber,lon=$('lon').valueAsNumber,zone=$('zone').value.trim();const p={name,lat,lon,zone,text:$('horizon-points').value,enabled:$('use-horizon').checked,margin:Number($('horizon-margin').value),moonSeparation:Number($('moon-separation').value)};readProfiles(JSON.stringify([p]));const index=profiles.findIndex(p=>p.name===name);if(index>=0)profiles[index]=p;else{if(profiles.length>=20)throw Error('Remove a saved profile before adding more than 20.');profiles.push(p);}showProfiles();if(persistProfiles())$('horizon-status').textContent='Saved this horizon and observing coordinates only in this browser. A profile with the same name is replaced.';}catch(e){$('horizon-status').textContent=e.message;}};
-$('load-horizon').onclick=()=>{if($('saved-horizons').value==='')return;const p=profiles[Number($('saved-horizons').value)];if(!p)return;$('horizon-name').value=p.name;$('horizon-points').value=p.text;$('horizon-margin').value=String(p.margin??2);$('moon-separation').value=String(p.moonSeparation??0);$('lat').value=p.lat;$('lon').value=p.lon;$('zone').value=p.zone;$('site').value='custom';$('use-horizon').checked=p.enabled!==false;$('horizon-status').textContent='Loaded '+p.name+'. Calculate sky to apply this saved site and horizon.';};
+$('load-horizon').onclick=()=>{if($('saved-horizons').value==='')return;const p=profiles[Number($('saved-horizons').value)];if(!p)return;invalidatePlan();clearPreset();if(!chosenDate)$('date').value=dateAt(new Date(),p.zone);$('horizon-name').value=p.name;$('horizon-points').value=p.text;$('horizon-margin').value=String(p.margin??2);$('moon-separation').value=String(p.moonSeparation??0);$('lat').value=p.lat;$('lon').value=p.lon;$('zone').value=p.zone;$('site').value='custom';$('use-horizon').checked=p.enabled!==false;$('horizon-status').textContent='Loaded '+p.name+'. Calculate sky to apply this saved site and horizon.';};
 $('delete-horizon').onclick=()=>{if($('saved-horizons').value==='')return;profiles.splice(Number($('saved-horizons').value),1);showProfiles();if(persistProfiles())$('horizon-status').textContent='Removed the saved profile. The current form is unchanged.';};
 showProfiles();
 
 for(const p of photoPlaces)$('photo-place').add(new Option(p.name,p.id));
-function usePhotoPlace(id){const p=photoPlaces.find(x=>x.id===id);if(!p)return;$('photo-place').value=p.id;$('site').value='custom';$('lat').value=p.lat;$('lon').value=p.lon;$('zone').value=p.zone;$('horizon-name').value=p.name;$('use-horizon').checked=false;$('photo-place-note').textContent=p.note;$('photo-place-source').href=p.source;$('photo-place-source').hidden=false;$('horizon-status').textContent='Photography preset loaded. Save site and horizon to keep this location in this browser.';const link=new URL('https://coolcode.ca/tide-and-dark/');link.search=new URLSearchParams({photo_place:p.id,day_date:$('date').value,mode:'day'});$('tide-link').href=link.href;}
-$('photo-place').onchange=()=>{usePhotoPlace($('photo-place').value);try{build();}catch(e){status(e.message,true)}};
-const query = new URLSearchParams(location.search);
-const capital = Object.hasOwn(capitals, query.get('capital')) && capitals[query.get('capital')];
-if (capital) {
-  $('region').value = capital.province;
-  $('place-search').value = capital.name.split(', ')[0];
+const stationName = p => p.name + ' tide station ' + p.code + ', ' + p.province;
+function clearPreset() {
+  const label = $('horizon-name').value;
+  if (photoPlaces.some(p => p.name === label) || tideStations.some(p => stationName(p) === label))
+    $('horizon-name').value = '';
+  $('photo-place').value = '';
+  $('photo-place-note').textContent = '';
+  $('photo-place-source').hidden = true;
+}
+
+function useCoastalPlace(place, name) {
+  $('region').value = '';
+  $('place-search').value = '';
   showLocations();
-  $('site').value = String(capital.id);
-  preset();
-  const day = query.get('date') || '';
-  $('date').value = /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= '1900-01-01' && day <= '2100-12-30'
-    && Number.isFinite(Date.parse(day + 'T12:00:00Z')) && new Date(day + 'T12:00:00Z').toISOString().startsWith(day)
-    ? day : dateAt(new Date(), capital.zone);
+  $('site').value = 'custom';
+  $('lat').value = place.lat;
+  $('lon').value = place.lon;
+  $('zone').value = place.zone;
+  if (!chosenDate) $('date').value = dateAt(new Date(), place.zone);
+  $('horizon-name').value = name;
+  $('use-horizon').checked = false;
+  $('horizon-status').textContent = name + ' loaded. Save site and horizon to keep this location in this browser.';
 }
-const linkedPlace = photoPlaces.find(place => place.id === query.get('photo_place'));
-if (linkedPlace) {
-  usePhotoPlace(linkedPlace.id);
-  const day = query.get('date');
-  $('date').value = /^\d{4}-\d{2}-\d{2}$/.test(day || '') && day >= '1900-01-01' && day <= '2100-12-30'
-    ? day : dateAt(new Date(), linkedPlace.zone);
+$('photo-place').onchange = () => {
+  const place = photoPlaces.find(p => p.id === $('photo-place').value);
+  if (!place) { clearPreset(); return; }
+  useCoastalPlace(place, place.name);
+  $('planner').requestSubmit();
+};
+
+function openLinkedNight() {
+  const query = new URLSearchParams(location.search);
+  const photo = photoPlaces.find(p => p.id === query.get('photo_place'));
+  const station = tideStations.find(p => p.id === query.get('tide_station'));
+  const capital = Object.hasOwn(capitals, query.get('capital')) && capitals[query.get('capital')];
+  const community = capital || locations.find(p => p.display === query.get('community'));
+  if (photo) useCoastalPlace(photo, photo.name);
+  else if (station) useCoastalPlace(station, stationName(station));
+  else if (community) {
+    $('region').value = community.province;
+    $('place-search').value = community.name.slice(0, -4);
+    showLocations();
+    $('site').value = String(community.id);
+    preset();
+  } else if (['photo_place','tide_station','capital','community'].some(key => query.has(key))) {
+    throw new Error('Unknown observing site in this link. Choose a location and calculate the sky.');
+  }
+  if (query.has('date')) {
+    $('date').value = query.get('date');
+    if (!$('date').checkValidity()) throw new Error('Invalid linked date. Choose a night and calculate the sky.');
+    chosenDate = true;
+  }
 }
+window.addEventListener('load', () => {
+  try {
+    openLinkedNight();
+    build();
+    if (['#sky-summary','#photography'].includes(location.hash))
+      $(location.hash.slice(1)).scrollIntoView();
+  } catch (error) {
+    invalidatePlan();
+    status(error.message, true);
+  }
+}, {once:true});

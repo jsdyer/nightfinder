@@ -1,3 +1,4 @@
+import {localFormatter} from './local-time.mjs';
 import {horizonAt,clearance,separation,moonAllowed} from './horizon.mjs';
 const minute = 60_000;
 const rad = Math.PI / 180;
@@ -31,7 +32,7 @@ export const sites = [
   ['Whitehorse, YT', 60.721, -135.056, 'America/Whitehorse'],
 ];
 
-const parts = (date, zone) => Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+const parts = (date, zone) => Object.fromEntries(localFormatter('en-CA', {
   timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
 }).formatToParts(date).map(item => [item.type, item.value]));
