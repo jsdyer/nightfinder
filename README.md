@@ -1,11 +1,11 @@
 # Nightfinder
 
-[Open Nightfinder](https://coolcode.ca/nightfinder/) to plan a photo session from over 3,500 Canadian locations, the Kejimkujik preset or your own coordinates. Filter by province or territory, type a place name, then select the matching location to fill its coordinates and time zone. Searches tolerate accents and common punctuation. The display covers local noon to the following noon, including daylight saving changes. Compare astronomical dark hours, Moon phase and altitude, planet and deep-sky target positions, and the frame from your sensor and focal length. The time slider is keyboard accessible. Export a local JSON plan with UTC timestamps.
+[Open Nightfinder](https://coolcode.ca/nightfinder/) to plan a photo session from over 3,500 Canadian locations, a photography preset or your own coordinates. Filter by province or territory, type a place name, then select the matching location to fill its coordinates and time zone. Searches tolerate accents and common punctuation. The display covers local noon to the following noon, including daylight saving changes. Compare astronomical dark hours, Moon phase and altitude, planet and deep-sky target positions, and the frame from your sensor and focal length. The time slider is keyboard accessible. Export a local JSON plan with UTC timestamps.
 
 A calculated Langley or Halifax plan opens [Crater Light](https://coolcode.ca/otherworldnames/crater-light/?feature=1296) for Copernicus at the same observing site and local date. The planner uses the USGS lunar Gazetteer and JPL Horizons geometry. The link to Crater Light omits custom coordinates.
 
 <!-- coolcode:guide -->
-Read the opening summary for your site’s dark hours and Moon phase, then change the community or date. Save a local horizon to find when a target clears your balcony, set a minimum Moon separation or check a week of golden and blue light. Cloud forecasts are optional and send the selected coordinates to Open-Meteo.
+Choose a photography preset for a suggested observation anywhere from Peggy’s Cove to Cambridge Bay. Compare northern summer and winter, or open a coastal station to match blue light with tides. The summary gives local dark hours and Moon phase. Save a local horizon to find when a target clears your balcony, set a minimum Moon separation or check a week of golden and blue light. Cloud forecasts are optional and send the selected coordinates to Open-Meteo.
 <!-- /coolcode:guide -->
 
 Open [Vancouver tonight](https://coolcode.ca/nightfinder/?community=Vancouver%2C+BC#sky-summary) or use the link below a calculated summary to share a public location and date. Recipients get the default lens and observing settings. The link omits private profiles and is unavailable for arbitrary coordinates. Tide & Dark can also open a plan at a public station using its station ID and date. Keep `web/tide-stations.mjs` aligned with [the Tide & Dark station list](https://github.com/jsdyer/tide-and-dark/blob/main/web/daylight-config.json).
@@ -49,7 +49,14 @@ The chart reports the target's sampled geometric visibility above the obstructio
 
 Sampling is every six minutes; a narrow obstacle or brief opening can be missed. No atmospheric refraction or automatic terrain model is used. All calculations remain local using the pinned [Astronomy Engine](https://github.com/cosinekitty/astronomy/blob/master/source/js/README.md); no additional key, service or scheduled collector is required.
 
-## Coastal photography and forecast coverage
+## Photography presets and forecast coverage
+
+The grouped menu starts with 32 choices across all provinces and territories. Two coastal landmarks use their original public links, seven Canadian Hydrographic Service stations share the existing tide station IDs, and 23 observing ideas use named public locations. Choosing a preset calculates immediately and keeps an explicitly chosen date. Changing location disables the current obstruction profile. Adjust the reference coordinates and verify the local horizon before planning a photograph.
+
+Try [Cambridge Bay in June](https://coolcode.ca/nightfinder/?community=Cambridge+Bay%2C+NU&date=2027-06-21#sky-summary) and [December](https://coolcode.ca/nightfinder/?community=Cambridge+Bay%2C+NU&date=2027-12-21#sky-summary). Follow the Sun on the altitude chart. For a coastal example, open [Tofino](https://coolcode.ca/nightfinder/?tide_station=tofino#photography) and follow the station link into Tide & Dark.
+
+To add a community, append its menu group, exact public display name and observing suggestion to `observingIdeas` in `web/photo-places.mjs`. The menu reuses coordinates and time zones from the bundled place list. The station group follows `web/tide-stations.mjs` automatically. Reserve the landmark IDs for places also recognized by Tide & Dark. After a place refresh, rerun the build and Node tests above, then run `python3 tests/browser_smoke.py` with the Playwright dependencies in `tests/browser-requirements.txt` and Chromium installed. Push to main to publish the checked site.
+
 
 Peggy’s Cove (Peggys Point lighthouse) and Stanley Park (approximate centre) are configured in `web/photo-places.mjs`, with official coordinate sources and regional tide-reference notes. Coordinates remain editable; a preset is not a claim about access, an unobstructed horizon or the best camera position. `?photo_place=peggys-cove&date=2026-11-26` and `?photo_place=stanley-park` are shareable entry points. Tide & Dark uses the same IDs.
 

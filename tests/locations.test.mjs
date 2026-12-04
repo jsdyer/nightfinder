@@ -52,3 +52,22 @@ test('every public place link identifies one location in its regional search res
   for (const p of locations)
     assert.ok(matchingLocations(p.name.slice(0,-4),p.province).slice(0,60).includes(p),p.display);
 });
+
+import {observingIdeas,photographyPresets,photoPlaces} from '../web/photo-places.mjs';
+import {tideStations} from '../web/tide-stations.mjs';
+test('every public photography preset resolves and all regions are represented',()=>{
+  const choices=photographyPresets(locations,tideStations);
+  assert.equal(choices.length,observingIdeas.length+tideStations.length+photoPlaces.length);
+  assert.equal(new Set(choices.map(p=>p.id)).size,choices.length);
+  assert.deepEqual(new Set(choices.map(p=>p.province).filter(Boolean)),new Set(Object.keys(regions)));
+  for(const p of choices) {
+    assert.ok(p.note && Math.abs(p.lat)<=90 && Math.abs(p.lon)<=180);
+    assert.ok(nightBounds('2027-06-21',p.zone).every(Number.isFinite));
+  }
+});
+test('a new gazetteer idea resolves by public name even after records move',()=>{
+  const extra=['Another group','Aldergrove, BC','Inspect a familiar horizon.'];
+  const p=photographyPresets([...locations].reverse(),[],[extra]).at(-1);
+  assert.equal(p.community.display,extra[1]);
+  assert.equal(p.lat,49.055);
+});

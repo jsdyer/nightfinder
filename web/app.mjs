@@ -2,11 +2,12 @@ import {parseHorizon,horizonAt,clearance,readProfiles} from './horizon.mjs';
 import {localFormatter} from './local-time.mjs';
 import {bearing, dateAt, plan, observingSessions} from './model.mjs';
 import {locations, matchingLocations, regions, sourceDate} from './location-search.mjs';
-import {photoPlaces} from './photo-places.mjs';
+import {photoPlaces,photographyPresets} from './photo-places.mjs';
 import {photographyWeek, cloudForWindow, cloudSummary} from './photography.mjs';
 import {darknessFortnight, durationText} from './dark-nights.mjs';
 import {tideStations} from './tide-stations.mjs';
 import {capitals} from './capitals.mjs';
+const choices=photographyPresets(locations,tideStations);
 const $ = id => document.getElementById(id);
 let current = null;
 let clock = null;
@@ -54,12 +55,17 @@ function build() {
     focal: $('focal').valueAsNumber,
   };
   const photoPlace=photoPlaces.find(p=>p.lat===settings.lat&&p.lon===settings.lon&&p.zone===settings.zone);
-  $('photo-place').value=photoPlace?.id||'';
-  $('photo-place-note').textContent=photoPlace?.note||'';
-  $('photo-place-source').hidden=!photoPlace;if(photoPlace)$('photo-place-source').href=photoPlace.source;
   const tideLink=new URL('https://coolcode.ca/tide-and-dark/');
   const community = locations[$('site').value];
   const station = tideStations.find(p => p.lat === settings.lat && p.lon === settings.lon && p.zone === zone);
+  const choice=choices.find(p=>p.kind==='community' ? p.community===community :
+    p.kind==='station' ? p.station===station?.id : p.id===photoPlace?.id);
+  $('photo-place').value=choice?.id||'';
+  $('photo-place-note').textContent=choice?.group||'';
+  $('photo-place-source').hidden=!choice?.source;
+  if (choice?.source) $('photo-place-source').href=choice.source;
+  $('sky-idea').hidden=!choice;
+  $('sky-idea').textContent=choice?.note||'';
   const nearby = station || tideStations.find(p =>
     community?.name === (p.id === 'victoria' ? 'Victoria' : p.name) + ', ' + p.province);
   if (photoPlace) tideLink.searchParams.set('photo_place', photoPlace.id);
@@ -381,7 +387,16 @@ $('load-horizon').onclick=()=>{if($('saved-horizons').value==='')return;const p=
 $('delete-horizon').onclick=()=>{if($('saved-horizons').value==='')return;profiles.splice(Number($('saved-horizons').value),1);showProfiles();if(persistProfiles())$('horizon-status').textContent='Removed the saved profile. The current form is unchanged.';};
 showProfiles();
 
-for(const p of photoPlaces)$('photo-place').add(new Option(p.name,p.id));
+const groups=new Map();
+for(const p of choices) {
+  if (!groups.has(p.group)) {
+    const group=document.createElement('optgroup');
+    group.label=p.group;
+    groups.set(p.group,group);
+    $('photo-place').append(group);
+  }
+  groups.get(p.group).append(new Option(p.name,p.id));
+}
 const stationName = p => p.name + ' tide station ' + p.code + ', ' + p.province;
 function clearPreset() {
   const label = $('horizon-name').value;
@@ -406,11 +421,24 @@ function useCoastalPlace(place, name) {
   $('horizon-status').textContent = name + ' loaded. Save site and horizon to keep this location in this browser.';
 }
 $('photo-place').onchange = () => {
-  const place = photoPlaces.find(p => p.id === $('photo-place').value);
+  const place = choices.find(p => p.id === $('photo-place').value);
   if (!place) { clearPreset(); return; }
-  useCoastalPlace(place, place.name);
+  clearPreset();
+  if (place.kind==='community') {
+    $('use-horizon').checked=false;
+    useCommunity(place.community);
+    $('horizon-status').textContent='Public site loaded. Check the horizon before applying a saved profile.';
+  } else useCoastalPlace(place,place.kind==='station'?stationName(place):place.name);
   $('planner').requestSubmit();
 };
+
+function useCommunity(community) {
+  $('region').value = community.province;
+  $('place-search').value = community.name.slice(0, -4);
+  showLocations();
+  $('site').value = String(community.id);
+  preset();
+}
 
 function openLinkedNight() {
   const query = new URLSearchParams(location.search);
@@ -420,13 +448,8 @@ function openLinkedNight() {
   const community = capital || locations.find(p => p.display === query.get('community'));
   if (photo) useCoastalPlace(photo, photo.name);
   else if (station) useCoastalPlace(station, stationName(station));
-  else if (community) {
-    $('region').value = community.province;
-    $('place-search').value = community.name.slice(0, -4);
-    showLocations();
-    $('site').value = String(community.id);
-    preset();
-  } else if (['photo_place','tide_station','capital','community'].some(key => query.has(key))) {
+  else if (community) useCommunity(community);
+  else if (['photo_place','tide_station','capital','community'].some(key => query.has(key))) {
     throw new Error('Unknown observing site in this link. Choose a location and calculate the sky.');
   }
   if (query.has('date')) {

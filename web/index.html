@@ -20,7 +20,7 @@
       <div class="hero">
         <div><h1>Canadian Night Sky Planner</h1>
           <p>Find tonight’s dark hours, Moon phase and targets for stargazing or astrophotography.</p>
-          <div class="sky-actions"><a href="#place-search">Choose your community</a><a href="?photo_place=peggys-cove#sky-summary">See Peggy’s Cove tonight</a><a href="?community=Vancouver%2C+BC#sky-summary">See Vancouver tonight</a><a href="./canadian-dark-hours/">Compare summer and winter dark hours</a></div>
+          <div class="sky-actions"><a href="#place-search">Choose your community</a><a href="#photo-place">Try a photography preset</a><a href="?photo_place=peggys-cove#sky-summary">See Peggy’s Cove tonight</a><a href="?community=Vancouver%2C+BC#sky-summary">See Vancouver tonight</a><a href="./canadian-dark-hours/">Compare summer and winter dark hours</a></div>
         </div>
         <pre class="terminal" aria-hidden="true">  .    *         .
       .     _✦_
@@ -39,13 +39,20 @@
         <div><dt>Moon near midnight</dt><dd id="moon"></dd></div>
         <div><dt>Horizontal × vertical frame</dt><dd id="fov"></dd></div>
       </dl>
-      <p id="moon-down"></p>
+      <p id="moon-down"></p><p id="sky-idea" hidden></p>
       <a id="share-night" hidden>Link to this place and date only</a>
     </section>
     <form id="planner" class="panel">
       <h2>Plan a night</h2>
       <p class="muted">Search over 3,500 Canadian locations across all 13 provinces and territories, or enter your own observing coordinates.</p>
-      <label>Coastal photography preset <select id="photo-place"><option value="">Choose a photography place…</option></select></label><p id="photo-place-note" class="muted"></p><a id="photo-place-source" hidden href="https://natural-resources.canada.ca/">Official coordinate source</a>
+      <label>Photography and stargazing presets <select id="photo-place"><option value="">Choose a photography place…</option></select></label><p id="photo-place-note" class="muted"></p><a id="photo-place-source" hidden href="https://natural-resources.canada.ca/">Coordinate source</a>
+      <p class="muted">Choose a preset to calculate immediately. It keeps your chosen date and lens. These public reference points do not guarantee access, clear skies or an unobstructed view.</p>
+      <details class="season-ideas"><summary>Try a different sky</summary>
+        <p>Open a fresh plan with default settings. Compare summer and winter at the same northern location, or explore both coasts tonight.</p>
+        <ul><li>Cambridge Bay, Nunavut · <a href="?community=Cambridge+Bay%2C+NU&amp;date=2027-06-21#sky-summary">June 21, 2027</a> · <a href="?community=Cambridge+Bay%2C+NU&amp;date=2027-12-21#sky-summary">December 21, 2027</a></li>
+        <li>Moon near midnight · <a href="?community=Langley%2C+BC#sky-summary">Langley tonight</a> · <a href="?community=Halifax%2C+NS#sky-summary">Halifax tonight</a></li>
+        <li>Light and tides · <a href="?tide_station=tofino#photography">Tofino</a> · <a href="?tide_station=saint-john#photography">Saint John</a></li></ul>
+      </details>
       <div class="fields">
         <label>Province or territory <select id="region"><option value="">All of Canada</option></select></label>
         <label>Find a community <input id="place-search" type="search" placeholder="e.g. Iqaluit" autocomplete="off"></label>
