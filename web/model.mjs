@@ -138,21 +138,23 @@ export function plan(engine, settings) {
   const {date, zone, lat, lon, threshold, sensor, focal} = settings;
   const [start, end] = nightBounds(date, zone);
   const observer = new engine.Observer(lat, lon, 0);
+  const imported = settings.importedTarget;
+  const catalogue = imported ? [...targets.filter(t=>t.id!==imported.id), imported] : targets;
   const samples = [];
-  const paths = Object.fromEntries(targets.map(target => [target.id, []]));
+  const paths = Object.fromEntries(catalogue.map(target => [target.id, []]));
   for (let t = start; ; t = Math.min(t + 6 * minute, end)) {
     const time = new Date(t);
     const rotation = engine.Rotation_EQJ_EQD(time);
     const solar = position(engine, {name: 'Sun'}, time, observer, rotation);
-    for (const target of targets) paths[target.id].push({t, ...position(engine, target, time, observer, rotation)});
-    const moon=paths.Moon.at(-1);for(const target of targets){const point=paths[target.id].at(-1);point.moonSeparation=separation(point,moon);point.horizon=horizonAt(settings.horizon,point.azimuth);}
+    for (const target of catalogue) paths[target.id].push({t, ...position(engine, target, time, observer, rotation)});
+    const moon=paths.Moon.at(-1);for(const target of catalogue){const point=paths[target.id].at(-1);point.moonSeparation=separation(point,moon);point.horizon=horizonAt(settings.horizon,point.azimuth);}
     samples.push({t, sun: solar.altitude, moon: moon.altitude});
     if (t === end) break;
   }
   const middle = new Date((start + end) / 2);
   const moonPhase = engine.MoonPhase(middle);
   const moonLight = engine.Illumination('Moon', middle).phase_fraction;
-  const summary = targets.map(target => targetSummary(samples, paths[target.id], settings, target));
+  const summary = catalogue.map(target => targetSummary(samples, paths[target.id], settings, target));
   summary.sort((a,b) => Number(Boolean(b.windows.length)) - Number(Boolean(a.windows.length)) || b.best.altitude - a.best.altitude);
   return {settings, samples, paths, dark: darkIntervals(samples), frame: frame(sensor, focal), moonPhase, moonLight, targets: summary};
 }

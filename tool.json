@@ -1,7 +1,7 @@
 {
   "id": "nightfinder",
   "title": "Nightfinder",
-  "description": "Compare 14 nights of Moon-down darkness, plan target sessions around a local horizon and find golden-hour photography windows.",
+  "description": "Follow a target through the night, compare 14 nights of Moon-down darkness and plan a photo session around your local horizon.",
   "category": "field-kit",
   "tags": [
     "astronomy",
@@ -15,7 +15,10 @@
     "observing sites",
     "obstructions",
     "horizon",
-    "Moon separation"
+    "Moon separation",
+    "Sky Geometry",
+    "altitude",
+    "azimuth"
   ],
   "icon": "telescope",
   "url": "/nightfinder/",

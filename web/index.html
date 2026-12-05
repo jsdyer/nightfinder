@@ -2,31 +2,35 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="theme-color" content="#0c1328">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.open-meteo.com; img-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="Find dark observing hours, Moon altitude and astrophotography targets for Canadian communities in all 13 provinces and territories or your own coordinates.">
   <title>Canadian night sky and astrophotography planner · Nightfinder</title>
   <link rel="canonical" href="https://coolcode.ca/nightfinder/">
   <meta property="og:title" content="Nightfinder · Plan a night of astrophotography in Canada">
-  <link rel="stylesheet" href="./style.css?v=sky-summary">
+  <link rel="stylesheet" href="./style.css?v=observatory">
   <script defer src="./astronomy.js"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
-  <script type="module" src="./app.mjs?v=linked-nights"></script>
+  <script type="module" src="./app.mjs?v=observatory"></script>
 </head>
 <body>
   <header class="mast">
     <div class="wrap">
       <nav><a class="brand" href="https://coolcode.ca/"><b>&gt;_</b> CoolCode.ca</a><span>Nightfinder</span></nav>
       <div class="hero">
-        <div><h1>Canadian Night Sky Planner</h1>
+        <div><p class="eyebrow">Nightfinder · Observing planner</p><h1>Canadian Night Sky Planner</h1>
           <p>Find tonight’s dark hours, Moon phase and targets for stargazing or astrophotography.</p>
           <div class="sky-actions"><a href="#place-search">Choose your community</a><a href="#photo-place">Try a photography preset</a><a href="?photo_place=peggys-cove#sky-summary">See Peggy’s Cove tonight</a><a href="?community=Vancouver%2C+BC#sky-summary">See Vancouver tonight</a><a href="./canadian-dark-hours/">Compare summer and winter dark hours</a></div>
         </div>
-        <pre class="terminal" aria-hidden="true">  .    *         .
-      .     _✦_
-  ·       /     \  ·
- ._______/_______\____
-   .    HIGH SKY     .</pre>
+        <figure id="phase-card" title="Calculated phase near local midnight. The lit side is drawn on the right while waxing. The Moon can look rotated in your sky." hidden>
+          <svg viewBox="0 0 140 140" aria-hidden="true">
+            <circle cx="70" cy="70" r="66" fill="none" stroke="#485880" stroke-dasharray="1 7"/>
+            <circle cx="70" cy="70" r="53" fill="#192644" stroke="#7c8ab2"/>
+            <path id="phase-lit" fill="#ffdc8f"/>
+          </svg>
+          <figcaption id="phase-caption"></figcaption>
+        </figure>
       </div>
     </div>
   </header>
@@ -40,6 +44,8 @@
         <div><dt>Horizontal × vertical frame</dt><dd id="fov"></dd></div>
       </dl>
       <p id="moon-down"></p><p id="sky-idea" hidden></p>
+      <div class="jump"><a href="#altitude">Explore the sky chart</a><a href="#dark-nights">Compare 14 nights</a><a href="#sessions">Find a session</a><a href="#photography">Photography windows</a></div>
+      <p>Planning a night? Start with the chart below. For a closer look at telescope coordinates, <a href="https://coolcode.ca/skygeometry/#demo=orion">try Orion in Sky Geometry</a> or open a fixed target directly from the chart.</p>
       <a id="share-night" hidden>Link to this place and date only</a>
     </section>
     <form id="planner" class="panel">
@@ -68,11 +74,29 @@
       <details class="horizon-editor"><summary>Saved locations, balcony and local horizon</summary><p>Azimuth is clockwise from true north: N 0°, E 90°, S 180°, W 270°. Enter obstruction height in degrees, one <code>azimuth, altitude</code> pair per line. Points are joined with straight lines, including across north. Add points at both sides of a building edge. A single point makes a flat obstruction.</p><div class="fields"><label>Location / profile name<input id="horizon-name" maxlength="80" placeholder="Home balcony"></label><label>Obstruction profile<textarea id="horizon-points" rows="6" spellcheck="false" placeholder="0, 0&#10;90, 30&#10;180, 10&#10;270, 0">0, 0
 90, 0
 180, 0
-270, 0</textarea></label><label>Extra clearance above obstruction<select id="horizon-margin"><option value="0">0°</option><option value="2" selected>2°</option><option value="5">5°</option><option value="10">10°</option></select></label><label>Minimum Moon separation<select id="moon-separation"><option value="0">No separation constraint</option><option value="20">20°</option><option value="30">30°</option><option value="45">45°</option><option value="60">60°</option></select></label></div><label class="horizon-check"><input id="use-horizon" type="checkbox"> Apply this obstruction profile</label><p class="muted">Moon separation applies while the Moon is above the geometric horizon, except when observing the Moon itself. It does not model sky brightness. Profiles apply only when enabled and are disabled when you change location.</p><div class="row"><button type="button" id="save-horizon">Save site and horizon</button><label>Saved sites<select id="saved-horizons"></select></label><button type="button" id="load-horizon">Load saved site</button><button type="button" id="delete-horizon">Delete saved site</button></div><p id="horizon-status" role="status">Profiles, coordinates and calculations stay in this browser. Up to 20 named sites can be saved.</p></details>
+270, 0</textarea></label><label>Extra clearance above obstruction<select id="horizon-margin"><option value="0">0°</option><option value="2" selected>2°</option><option value="5">5°</option><option value="10">10°</option></select></label><label>Minimum Moon separation<select id="moon-separation"><option value="0">No separation constraint</option><option value="20">20°</option><option value="30">30°</option><option value="45">45°</option><option value="60">60°</option></select></label></div><label class="horizon-check"><input id="use-horizon" type="checkbox"> Apply this obstruction profile</label><p class="muted">Moon separation applies while the Moon is above the geometric horizon, except when observing the Moon itself. It does not model sky brightness. Profiles apply only when enabled and are disabled when you change location.</p><div class="row"><button type="button" id="save-horizon">Save site and horizon</button><label>Saved sites<select id="saved-horizons"></select></label><button type="button" id="load-horizon">Load saved site</button><button type="button" id="delete-horizon">Delete saved site</button></div><p id="horizon-status" role="status">Profiles are stored in this browser. Sharing custom coordinates with Sky Geometry is optional. Up to 20 named sites can be saved.</p></details>
       <p id="match-count" class="muted" role="status"></p>
       <div class="row"><button class="primary" type="submit">Calculate sky</button><p id="status" role="status">Calculations run on your device.</p></div>
     </form>
     <div id="results" hidden>
+      <section class="panel" id="altitude">
+        <div class="row between"><h2>Altitude through the night</h2><label>Show target <select id="target"></select></label></div>
+        <p id="chart-context"></p>
+        <p class="muted">Above 0° means above a level horizon. Follow the turquoise curve to see when your target climbs highest. Move the time slider to find its direction.</p>
+        <canvas id="graph" role="img" aria-label="Altitude curves for the Sun, Moon and selected target. The time inspector below lists exact sampled values."></canvas>
+        <div class="legend"><span class="solar">Sun</span><span class="lunar">Moon</span><span class="object">Target</span><span class="obstruction">Obstruction plus clearance</span><span>Shaded area: Sun below −18°</span></div>
+        <label class="lens">Inspect time <input id="time" type="range" min="0" value="0" step="1"></label>
+        <div class="row chart-steps"><button type="button" id="peak">Highest point</button><button type="button" id="rise">First rise</button><a href="#dark-nights">Compare nights</a><a href="#planner">Change the plan</a></div>
+        <p id="values" class="mono"></p><p id="visibility"></p>
+        <aside id="geometry">
+          <h3>Where should I point the telescope?</h3>
+          <p id="geometry-note"></p>
+          <label id="geometry-permission" hidden><input type="checkbox" id="include-site"> Include these custom coordinates in the Sky Geometry link. They will be visible in the address bar and browser history.</label>
+          <a id="geometry-link" referrerpolicy="no-referrer" href="https://coolcode.ca/skygeometry/">Open Sky Geometry</a>
+          <p id="geometry-origin" hidden></p>
+        </aside>
+      </section>
+
 
       <section class="panel" id="dark-nights" aria-labelledby="dark-nights-title">
         <h2 id="dark-nights-title">Compare 14 nights of Moon-down darkness</h2>
@@ -94,7 +118,7 @@
         <div class="scroll"><table><thead><tr><th>Light</th><th>Local start and end</th><th>Duration</th><th>Cloud cover near window</th></tr></thead><tbody id="photo-rows"></tbody></table></div>
         <p><a id="tide-link" href="https://coolcode.ca/tide-and-dark/">Match coastal photography with Tide &amp; Dark</a> · <a href="https://coolcode.ca/satpasses/">Find satellite passes</a></p>
       </section>
-      <section class="panel" aria-labelledby="session-heading">
+      <section class="panel" id="sessions" aria-labelledby="session-heading">
         <h2 id="session-heading">Find an observing session</h2>
         <div class="fields">
           <label>Time on target <select id="duration"><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="90">90 minutes</option><option value="120">2 hours</option></select></label>
@@ -103,13 +127,6 @@
         </div>
         <p class="muted">Each suggested block keeps the target above your minimum altitude and obstruction plus clearance, meets your Moon separation setting, and keeps the Sun below −18° at every six-minute sample. The highest minimum clearance above this combined cutoff wins for each target. An optional cloud limit requires a complete loaded forecast for the whole block; unknown hours are never treated as clear. Times include the local date and UTC offset.</p>
         <p id="session-status" role="status"></p><div class="scroll"><table><thead><tr><th>Target</th><th>Session start and end</th><th>Point at start</th><th>Lowest target altitude</th><th>Highest Moon altitude</th><th>Minimum Moon separation</th><th>Minimum clearance above cutoff</th><th>Forecast cloud</th></tr></thead><tbody id="session-rows"></tbody></table></div>
-      </section>
-      <section class="panel">
-        <div class="row between"><h2>Altitude through the night</h2><label>Show target <select id="target"></select></label></div>
-        <canvas id="graph" role="img" aria-label="Altitude curves for the Sun, Moon and selected target. The time inspector below lists exact sampled values."></canvas>
-        <div class="legend"><span class="solar">Sun</span><span class="lunar">Moon</span><span class="object">Target</span><span>Gold: obstruction plus clearance</span><span>Shaded area: Sun below −18°</span></div>
-        <label class="lens">Inspect time <input id="time" type="range" min="0" value="0" step="1"></label>
-        <p id="values" class="mono"></p><p id="visibility"></p>
       </section>
       <section class="panel">
         <div class="row between"><h2>Targets in your sky</h2><button id="export" type="button">Download plan JSON</button></div>

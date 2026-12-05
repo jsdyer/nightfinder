@@ -94,7 +94,7 @@ def main():
     page.locator('#save-horizon').click();expect(page.locator('#horizon-status')).to_contain_text('Saved')
     page.get_by_role('button',name='Calculate sky').click()
     expect(page.locator('#session-status')).to_contain_text('No target')
-    expect(page.locator('#visibility')).to_contain_text('No clear sample')
+    expect(page.locator('#visibility')).to_contain_text('No sample clears your local horizon')
     with page.expect_download() as dl:page.locator('#export').click()
     data=json.loads(Path(dl.value.path()).read_text());assert data['settings']['horizon']==[[0,90]];assert not data['sessions']
     page.reload();expect(page.locator('#results')).to_be_visible()
@@ -120,6 +120,38 @@ def main():
      page.set_viewport_size({'width':width,'height':height});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow {width}'
     page.evaluate('window.scrollTo(0,0)')
     assert page.get_by_role('link', name='Choose your community').bounding_box()['y'] < 700
+    # The same UTC instant crosses two time zones and two very different horizons.
+    example='&at=2026-12-21T02%3A00%3A00Z&ra=5.588138888888889&dec=-5.391111111111111&name=Orion+Nebula'
+    page.goto(base+'#lat=49.105&lon=-122.658&zone=America%2FVancouver'+example)
+    expect(page.locator('#target')).to_have_value('M42')
+    expect(page.locator('#values')).to_contain_text('19:00 GMT-7')
+    expect(page.locator('#values')).to_contain_text('2.2° below')
+    link=page.locator('#geometry-link').get_attribute('href')
+    assert link.startswith('https://coolcode.ca/skygeometry/#')
+    fields=parse_qs(urlsplit(link).fragment)
+    assert fields['at']==['2026-12-21T02:00:00.000Z']
+    assert fields['ra']==['5.588138888888889']
+    page.locator('#rise').click()
+    expect(page.locator('#values')).to_contain_text('above the level horizon')
+    assert page.locator('#geometry-link').get_attribute('href')!=link
+    page.locator('#peak').click()
+    expect(page.locator('#values')).to_contain_text('above the level horizon')
+    page.locator('#target').select_option('Jupiter')
+    expect(page.locator('#geometry-link')).to_have_attribute('href','https://coolcode.ca/skygeometry/')
+    page.goto(base+'#lat=44.649&lon=-63.575&zone=America%2FHalifax'+example)
+    expect(page.locator('#values')).to_contain_text('22:00 GMT-4')
+    expect(page.locator('#values')).to_contain_text('above the level horizon')
+    page.goto(base+'#lat=49.123456&lon=-122.66&zone=America%2FVancouver&at=2026-12-21T09%3A02%3A00Z&ra=6.75&dec=-16.72&name=Sirius')
+    expect(page.locator('#target')).to_have_value('geometry')
+    expect(page.locator('#date')).to_have_value('2026-12-20')
+    expect(page.locator('#values')).to_contain_text('02:00 GMT-7')
+    expect(page.locator('#geometry-link')).to_have_attribute('href','https://coolcode.ca/skygeometry/')
+    page.locator('#include-site').check()
+    assert '49.123456' in page.locator('#geometry-link').get_attribute('href')
+    assert 'Linked+observing+site' not in page.locator('#geometry-link').get_attribute('href')
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.locator('#lat').fill('49.12345')
+    expect(page.locator('#geometry-link')).to_have_attribute('href','https://coolcode.ca/skygeometry/')
     assert not errors,errors;browser.close()
   finally:server.shutdown();server.server_close()
  print('Nightfinder horizon/browser checks passed')

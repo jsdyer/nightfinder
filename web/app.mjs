@@ -1,3 +1,4 @@
+import {geometryHome,geometryLink,readGeometry,nearestSample} from './geometry-link.mjs';
 import {parseHorizon,horizonAt,clearance,readProfiles} from './horizon.mjs';
 import {localFormatter} from './local-time.mjs';
 import {bearing, dateAt, plan, observingSessions} from './model.mjs';
@@ -10,6 +11,9 @@ import {capitals} from './capitals.mjs';
 const choices=photographyPresets(locations,tideStations);
 const $ = id => document.getElementById(id);
 let current = null;
+let imported = null;
+let publicSite = false;
+let inspectLinkedTime = false;
 let clock = null;
 let sessions = [];
 let first = true, chosenDate = false;
@@ -45,6 +49,7 @@ function build() {
   const name = $('site').value === 'custom' ? ($('horizon-name').value.trim() || 'Custom site') : locations[Number($('site').value)].name;
   const settings = {
     name, zone, date: $('date').value,
+    ...(imported ? {importedTarget: imported.target} : {}),
     lat: $('lat').valueAsNumber, lon: $('lon').valueAsNumber,
     threshold: Number($('alt').value),
     horizon:$('use-horizon').checked?parseHorizon($('horizon-points').value):[],
@@ -76,6 +81,8 @@ function build() {
   // Share only known public sites. Private coordinates, horizons and camera settings stay local.
   const place = community ? {community: community.display} : station ? {tide_station: station.id}
     : photoPlace ? {photo_place: photoPlace.id} : null;
+  publicSite = Boolean(place);
+  $('include-site').checked = false;
   $('share-night').hidden = !place;
   if (place) $('share-night').href = '?' + new URLSearchParams({...place, date:settings.date}) + '#sky-summary';
   else $('share-night').removeAttribute('href');
@@ -99,6 +106,15 @@ function build() {
   const moonPhases = ['New', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
   $('dark').textContent = current.dark.length ? current.dark.map(span).join(' · ') : 'No astronomical darkness';
   $('moon').textContent = moonPhases[Math.round(current.moonPhase / 45) % 8] + ' · ' + Math.round(100 * current.moonLight) + '% lit';
+  // Schematic northern view. Scale the terminator ellipse to the calculated
+  // illuminated fraction. The outer semicircle is on the waxing or waning side.
+  const waxing = current.moonPhase < 180;
+  const lit = Math.max(0,Math.min(1,current.moonLight));
+  const rx = Math.abs(1-2*lit)*53;
+  const sweep = waxing ? 1 : 0;
+  $('phase-lit').setAttribute('d',lit===0?'':`M70 17 A53 53 0 0 ${sweep} 70 123 A${rx} 53 0 0 ${lit>0.5?sweep:1-sweep} 70 17 Z`);
+  $('phase-caption').textContent = 'Near midnight · ' + $('moon').textContent;
+  $('phase-card').hidden = false;
   $('fov').textContent = degrees(current.frame.width) + ' × ' + degrees(current.frame.height);
   const previousTarget = $('target').value;
   $('target').replaceChildren(...current.targets.map(item => new Option(item.name, item.id)));
@@ -116,6 +132,12 @@ function build() {
   const firstDark = current.samples.findIndex(item => item.sun < -18);
   $('time').max = current.samples.length - 1;
   $('time').value = firstDark < 0 ? Math.floor(current.samples.length / 2) : firstDark;
+  if (inspectLinkedTime) {
+    $('target').value = imported.target.id;
+    $('time').value = nearestSample(current.samples,imported.time);
+    inspectLinkedTime = false;
+  }
+  $('chart-context').textContent = settings.name+' · '+settings.date+' · '+zone;
   status(name + ' · ' + zone + ' · six-minute samples');
   renderTargets();
   renderSessions();
@@ -217,6 +239,7 @@ $('load-clouds').addEventListener('click',async()=>{
 });
 
 function framing(item) {
+  if (item.id==='geometry') return 'Angular size unknown';
   if (!item.width) return 'Point / small disk';
   const widest = Math.max(item.width, item.height);
   const narrowest = Math.min(item.width, item.height);
@@ -254,6 +277,26 @@ function renderTargets() {
   }));
 }
 
+function geometryPanel(target, time) {
+  const fixed = Number.isFinite(target.ra);
+  const allowed = fixed && (publicSite || $('include-site').checked);
+  $('geometry-permission').hidden = !fixed || publicSite;
+  $('geometry-link').href = allowed ? geometryLink(current.settings,time,target) : geometryHome;
+  $('geometry-link').textContent = allowed ? 'Inspect '+target.name+' in Sky Geometry →' : 'Open Sky Geometry separately';
+  $('geometry-note').textContent = fixed
+    ? 'Sky Geometry converts catalogue coordinates into altitude and compass direction. It can also measure angles between targets. '+
+      (allowed ? 'This link carries the site, selected time and fixed J2000 direction. Compare geometric altitudes with refraction off.' : 'Your custom site stays here unless you include it below.')
+    : 'Keep using Nightfinder to follow the Moon and planets as they move. Sky Geometry works with fixed directions. Choose a galaxy, cluster or nebula above to carry it across.';
+  const note=$('geometry-origin');
+  note.hidden=!imported;
+  if (imported) {
+    note.textContent='Opened from a fixed J2000 direction ('+imported.target.ra.toFixed(6)+' h, '+degreesPrecise(imported.target.dec)+'). '+
+      'Requested '+new Date(imported.time).toISOString().slice(0,19).replace('T',' ')+' UTC. Nightfinder starts on the nearest six-minute sample. The chart and outgoing link follow your current selection.';
+  }
+}
+const degreesPrecise = n=>n.toFixed(6)+'°';
+$('include-site').addEventListener('change',graph);
+
 function graph() {
   if (!current) return;
   const canvas = $('graph');
@@ -269,14 +312,14 @@ function graph() {
   const start = points[0].t, end = points.at(-1).t;
   const x = t => left + (t - start) / (end - start) * (right - left);
   const y = angle => top + (90 - Math.max(-90, Math.min(90, angle))) / 180 * (bottom - top);
-  g.fillStyle = '#e4edda';
+  g.fillStyle = '#070e21';
   for (const [a,b] of current.dark) g.fillRect(x(a), top, x(b) - x(a), bottom - top);
   g.font = '11px monospace';
   for (const line of [-90, -45, 0, 45, 90]) {
-    g.strokeStyle = line ? '#d7dbce' : '#808b78';
+    g.strokeStyle = line ? '#435175' : '#8594b6';
     g.lineWidth = 1;
     g.beginPath(); g.moveTo(left, y(line)); g.lineTo(right, y(line)); g.stroke();
-    g.fillStyle = '#4a5b4d'; g.fillText(line + '°', 4, y(line) + 4);
+    g.fillStyle = '#c2cee9'; g.fillText(line + '°', 4, y(line) + 4);
   }
   g.textAlign = 'center';
   const tickCount = w < 480 ? 4 : 6;
@@ -285,9 +328,10 @@ function graph() {
     g.fillText(fmt(t), Math.max(left, Math.min(right - 15, x(t))), h - 6);
   }
   const target = current.paths[$('target').value];
-  for (const [key, color] of [['sun','#a34729'], ['moon','#75509b'], ['target','#326742'],['horizon','#926b25']]) {
+  for (const [key, color] of [['sun','#ff967d'], ['moon','#ffdc8f'], ['target','#5defd0'],['horizon','#b89cf5']]) {
     g.strokeStyle = color;
-    g.lineWidth = 2;
+    g.lineWidth = key==='target'?2.75:1.8;
+    g.setLineDash(key==='horizon'?[5,4]:key==='moon'?[10,3]:[]);
     g.beginPath();
     points.forEach((row, i) => {
       const py = y(key==='horizon'?horizonAt(current.settings.horizon,target[i].azimuth)+(current.settings.horizon?.length?current.settings.horizonMargin:0):key === 'target' ? target[i].altitude : row[key]);
@@ -298,16 +342,30 @@ function graph() {
   }
   const index = Number($('time').value);
   const p = points[index], selected = target[index];
-  g.strokeStyle = '#425540';
+  g.strokeStyle = '#eef4ff';
   g.lineWidth = 1;
   g.setLineDash([4,3]);
   g.beginPath(); g.moveTo(x(p.t), top); g.lineTo(x(p.t), bottom); g.stroke();
-  $('time').setAttribute('aria-valuetext', fmt(p.t));
-  $('values').textContent = fmt(p.t) + ' · Sun ' + degrees(p.sun) +
+  const when=localFormatter('en-CA',{timeZone:current.settings.zone,month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'shortOffset'}).format(p.t);
+  $('time').setAttribute('aria-valuetext', when);
+  const peak = target.reduce((best,row,i)=>row.altitude>target[best].altitude?i:best,0);
+  const rise = target.findIndex((row,i)=>i>0 && row.altitude>=0 && target[i-1].altitude<0);
+  for (const [id,label,i] of [['peak','Highest sample',peak],['rise','First sample after rising',rise]]) {
+    const button=$(id);
+    button.hidden=i<0;
+    if (i<0) continue;
+    button.textContent=label+' · '+fmt(points[i].t);
+    button.onclick=()=>{$('time').value=i;graph();$('time').focus();};
+  }
+  $('values').textContent = when + ' · Sun ' + degrees(p.sun) +
     ' · Moon ' + degrees(p.moon) + ' · ' + $('target').selectedOptions[0].text +
-    ' ' + degrees(selected.altitude) + ' ' + bearing(selected.azimuth) + ' · Obstruction ' + degrees(horizonAt(current.settings.horizon,selected.azimuth)) + ' · Clearance above observing cutoff '+degrees(clearance(selected,current.settings))+' · Moon separation '+degrees(selected.moonSeparation);
+    ' ' + degrees(Math.abs(selected.altitude)) + (selected.altitude<0?' below':' above') + ' the level horizon · Azimuth ' + degrees(selected.azimuth) + ' ' + bearing(selected.azimuth) + ' · Obstruction ' + degrees(horizonAt(current.settings.horizon,selected.azimuth)) + ' · Clearance above observing cutoff '+degrees(clearance(selected,current.settings))+' · Moon separation '+degrees(selected.moonSeparation);
   const summary=current.targets.find(t=>t.id===$('target').value);
-  $('visibility').textContent='Above your obstruction and safety margin: '+(summary.visibleWindows.length?summary.visibleWindows.map(span).join(' · '):'No clear sample in this noon-to-noon period')+'. These geometric visibility windows ignore darkness and your minimum observing altitude. Dark observing windows are listed below.';
+  geometryPanel(summary,p.t);
+  $('visibility').textContent=(summary.visibleWindows.length
+    ? 'Clears your local horizon and margin during '+summary.visibleWindows.map(span).join(' · ')+'.'
+    : 'No sample clears your local horizon and margin during this noon-to-noon period.')+
+    ' The observing session table also checks darkness and your minimum altitude.';
 }
 
 function showLocations() {
@@ -340,6 +398,9 @@ function invalidatePlan() {
   current = null;
   cloudRequest++;
   $('sky-summary').hidden = true;
+  $('phase-card').hidden = true;
+  $('include-site').checked = false;
+  $('geometry-link').href = geometryHome;
   $('share-night').removeAttribute('href');
   $('results').hidden = true;
   status('Settings changed. Choose Calculate sky to update the plan.');
@@ -441,6 +502,17 @@ function useCommunity(community) {
 }
 
 function openLinkedNight() {
+  imported = readGeometry(location.hash);
+  if (imported) {
+    const community = locations.find(p=>p.lat===imported.lat && p.lon===imported.lon && p.zone===imported.zone);
+    if (community) useCommunity(community);
+    else useCoastalPlace(imported,'Linked observing site');
+    $('use-horizon').checked=false;
+    $('date').value=imported.date;
+    chosenDate=true;
+    inspectLinkedTime=true;
+    return;
+  }
   const query = new URLSearchParams(location.search);
   const photo = photoPlaces.find(p => p.id === query.get('photo_place'));
   const station = tideStations.find(p => p.id === query.get('tide_station'));
@@ -458,14 +530,19 @@ function openLinkedNight() {
     chosenDate = true;
   }
 }
-window.addEventListener('load', () => {
+function loadPlan() {
   try {
     openLinkedNight();
     build();
-    if (['#sky-summary','#photography'].includes(location.hash))
+    if (imported || location.hash==='#graph') $('altitude').scrollIntoView();
+    else if (['#sky-summary','#photography','#altitude'].includes(location.hash))
       $(location.hash.slice(1)).scrollIntoView();
   } catch (error) {
     invalidatePlan();
     status(error.message, true);
   }
-}, {once:true});
+}
+window.addEventListener('load',loadPlan,{once:true});
+window.addEventListener('hashchange',()=>{
+  if (new URLSearchParams(location.hash.slice(1)).has('lat')) loadPlan();
+});

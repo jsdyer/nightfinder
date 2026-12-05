@@ -4,8 +4,7 @@
 
 A calculated Langley or Halifax plan opens [Crater Light](https://coolcode.ca/otherworldnames/crater-light/?feature=1296) for Copernicus at the same observing site and local date. The planner uses the USGS lunar Gazetteer and JPL Horizons geometry. The link to Crater Light omits custom coordinates.
 
-<!-- coolcode:guide -->
-Choose a photography preset for a suggested observation anywhere from Peggy’s Cove to Cambridge Bay. Compare northern summer and winter, or open a coastal station to match blue light with tides. The summary gives local dark hours and Moon phase. Save a local horizon to find when a target clears your balcony, set a minimum Moon separation or check a week of golden and blue light. Cloud forecasts are optional and send the selected coordinates to Open-Meteo.
+Pick a town and open the altitude chart. Jump to a target’s highest sample, compare 14 nights of Moon-down darkness or apply your balcony horizon. Open a fixed target in Sky Geometry to inspect its telescope coordinates and angles. Optional cloud forecasts send the selected coordinates to Open-Meteo.
 <!-- /coolcode:guide -->
 
 Open [Vancouver tonight](https://coolcode.ca/nightfinder/?community=Vancouver%2C+BC#sky-summary) or use the link below a calculated summary to share a public location and date. Recipients get the default lens and observing settings. The link omits private profiles and is unavailable for arbitrary coordinates. Tide & Dark can also open a plan at a public station using its station ID and date. Keep `web/tide-stations.mjs` aligned with [the Tide & Dark station list](https://github.com/jsdyer/tide-and-dark/blob/main/web/daylight-config.json).
@@ -13,6 +12,16 @@ Open [Vancouver tonight](https://coolcode.ca/nightfinder/?community=Vancouver%2C
 [See tonight’s sky at Peggy’s Cove](https://coolcode.ca/nightfinder/?photo_place=peggys-cove#sky-summary).
 
 The catalogue card is maintained in [tool.json](tool.json). Its practical example appears in the marked excerpt above.
+
+## Nightfinder and Sky Geometry
+
+Nightfinder answers **when can I observe or photograph this target?** It works with moving planets and the Moon, fixed deep-sky objects, local obstructions, camera framing and optional forecasts. The header Moon is a schematic phase near the middle of the observing night. Its waxing side is drawn on the right. Rotation in your actual sky varies.
+
+[Sky Geometry](https://coolcode.ca/skygeometry/#demo=orion) answers **how do I convert telescope coordinates or measure an angle?** Choose a fixed target on Nightfinder’s altitude chart, move the time slider and open Sky Geometry. Turn off atmospheric refraction there to compare geometric positions. Try the same Orion Nebula direction at the same instant in [Langley](https://coolcode.ca/nightfinder/#lat=49.105&lon=-122.658&zone=America%2FVancouver&at=2026-12-21T02%3A00%3A00Z&ra=5.588138888888889&dec=-5.391111111111111&name=Orion+Nebula) and [Halifax](https://coolcode.ca/nightfinder/#lat=44.649&lon=-63.575&zone=America%2FHalifax&at=2026-12-21T02%3A00%3A00Z&ra=5.588138888888889&dec=-5.391111111111111&name=Orion+Nebula). It is still below a level horizon in Langley.
+
+Both tools use URL fragments with latitude and east-positive longitude in degrees, an IANA zone, an ISO UTC instant, J2000 right ascension in decimal hours, declination in degrees and an optional target name. Nightfinder selects the containing local noon-to-noon plan and the nearest six-minute sample. It keeps the supplied direction, borrowing the label and framing dimensions of a catalogue match within one arcminute. Other directions appear as temporary targets with unknown size. Open a fresh plan to remove a temporary direction. Nightfinder supports observing dates from January 1, 1900 through December 30, 2100, subject to the range needed by the 14-night table.
+
+Public locations can travel with a fixed target. For a custom site, explicitly tick the box below the chart to include coordinates. The fragment is visible to anyone with the link and can appear in browser history. Horizon profiles, camera settings and cloud filters are omitted. Moving bodies link to the separate workbench without carrying a fixed direction.
 
 ## Comparing observing nights
 
@@ -41,9 +50,9 @@ Choose a location to calculate seven days of golden light (Sun −4° to +6°) a
 
 ## Saved horizons and Moon separation
 
-Open **Your balcony, buildings and local horizon**. Enter azimuth/obstruction-altitude pairs (degrees), for example `0, 10`, `90, 40`, `180, 10`, `270, 5`. Azimuth is clockwise from true north. The app linearly interpolates between points and across north; use points close together at building edges. A single point defines a flat obstruction. Values must be 0–360° azimuth and 0–90° obstruction height. Enable the profile, choose extra clearance, then calculate.
+Open **Saved locations, balcony and local horizon**. Enter azimuth/obstruction-altitude pairs (degrees), for example `0, 10`, `90, 40`, `180, 10`, `270, 5`. Azimuth is clockwise from true north. The app linearly interpolates between points and across north; use points close together at building edges. A single point defines a flat obstruction. Values must be 0–360° azimuth and 0–90° obstruction height. Enable the profile, choose extra clearance, then calculate.
 
-**Save site and horizon** keeps up to 20 named profiles with latitude, longitude and time zone in namespaced localStorage. Saving an existing name replaces that profile. **Load saved site** restores it; changing location disables the active profile to avoid applying one balcony to another town. Saved values never leave the browser. Exported JSON plans include the applied profile, clearance and constraints.
+**Save site and horizon** keeps up to 20 named profiles with latitude, longitude and time zone in namespaced localStorage. Saving an existing name replaces that profile. **Load saved site** restores it; changing location disables the active profile to avoid applying one balcony to another town. Profiles stay in local storage. Optional forecasts and explicit coordinate links can use the selected location. Exported JSON plans include the applied profile, clearance and constraints.
 
 The chart reports the target's sampled geometric visibility above the obstruction separately from dark observing windows. Observing windows meet the maximum of your altitude cutoff and obstruction plus clearance. A requested Moon separation applies while the Moon is above the geometric horizon, except to the Moon itself. Angular separation uses topocentric horizontal directions through the spherical cosine rule; it is independent of phase and is not a sky-brightness estimate. The best continuous block maximizes its lowest clearance above the combined cutoff, with the earliest block winning exact ties. Existing sensor/focal-length camera framing and photography windows remain intact.
 
