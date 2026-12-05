@@ -126,6 +126,8 @@ def main():
     expect(page.locator('#target')).to_have_value('M42')
     expect(page.locator('#values')).to_contain_text('19:00 GMT-7')
     expect(page.locator('#values')).to_contain_text('2.2° below')
+    for panel in ['#sky-summary','#geometry']:
+     expect(page.locator(panel+' a[href="https://coolcode.ca/connections/orion/"]')).to_be_visible()
     link=page.locator('#geometry-link').get_attribute('href')
     assert link.startswith('https://coolcode.ca/skygeometry/#')
     fields=parse_qs(urlsplit(link).fragment)

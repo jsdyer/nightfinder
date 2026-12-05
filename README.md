@@ -16,6 +16,8 @@ The catalogue card is maintained in [tool.json](tool.json). Its practical exampl
 
 ## Nightfinder and Sky Geometry
 
+[Follow Orion across two Canadian skies](https://coolcode.ca/connections/orion/) to compare the same instant or the same local clock time from Langley and Halifax. The lesson links directly into either tool.
+
 Nightfinder answers **when can I observe or photograph this target?** It works with moving planets and the Moon, fixed deep-sky objects, local obstructions, camera framing and optional forecasts. The header Moon is a schematic phase near the middle of the observing night. Its waxing side is drawn on the right. Rotation in your actual sky varies.
 
 [Sky Geometry](https://coolcode.ca/skygeometry/#demo=orion) answers **how do I convert telescope coordinates or measure an angle?** Choose a fixed target on Nightfinder’s altitude chart, move the time slider and open Sky Geometry. Turn off atmospheric refraction there to compare geometric positions. Try the same Orion Nebula direction at the same instant in [Langley](https://coolcode.ca/nightfinder/#lat=49.105&lon=-122.658&zone=America%2FVancouver&at=2026-12-21T02%3A00%3A00Z&ra=5.588138888888889&dec=-5.391111111111111&name=Orion+Nebula) and [Halifax](https://coolcode.ca/nightfinder/#lat=44.649&lon=-63.575&zone=America%2FHalifax&at=2026-12-21T02%3A00%3A00Z&ra=5.588138888888889&dec=-5.391111111111111&name=Orion+Nebula). It is still below a level horizon in Langley.
