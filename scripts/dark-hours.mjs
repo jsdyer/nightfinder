@@ -23,7 +23,7 @@ const rows = Object.entries(capitals).sort(([a],[b]) => regions[a].localeCompare
 const html = `<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Summer and winter stargazing hours in 13 Canadian capitals · Nightfinder</title>
 <meta name="description" content="Compare astronomical darkness and time with the Moon down in 13 Canadian capitals on June 21 and December 21, 2027. Open a local 14-night observing plan.">
-<link rel="canonical" href="${base}${route}"><link rel="stylesheet" href="../style.css">
+<link rel="canonical" href="${base}${route}"><link rel="icon" type="image/svg+xml" href="../favicon.svg"><link rel="stylesheet" href="../style.css">
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
 <body data-tool-id="nightfinder"><header class="mast"><div class="wrap"><nav><a class="brand" href="https://coolcode.ca/">CoolCode.ca</a><a href="../">Nightfinder</a></nav>
 <div class="hero"><div><h1>Summer and winter dark hours in Canada</h1><p>Two nights in 13 provincial and territorial capitals, calculated for June 21 and December 21, 2027.</p></div></div></div></header>

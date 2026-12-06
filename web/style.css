@@ -109,3 +109,14 @@ textarea:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 .chart-steps{margin:.5rem 0 .75rem;font-size:.86rem}
 #planner{scroll-margin-top:1rem}
+
+/* Keep the calculated Moon separate from the fixed observatory mark. */
+.mast{background:linear-gradient(115deg,#11172f,#241d46)}
+.mast nav{padding-block:.5rem}
+.mast nav a:first-child{padding:.8rem 0 .8rem 3.1rem;background:url(favicon.svg) left center/2.7rem no-repeat}
+.mast .brand b{display:none}
+.mast .hero{padding-block:clamp(1rem,2.4vw,1.8rem);gap:1rem}
+.mast .hero h1{font-size:clamp(2rem,4.7vw,3.65rem);letter-spacing:-.045em;line-height:1.09}
+.mast .sky-actions a{color:#b2f2ff}
+.mast .hero p:not(.eyebrow){font-size:1rem}
+@media(max-width:480px){.mast nav{flex-wrap:wrap;gap:.35rem}.mast .hero{align-items:stretch;flex-direction:column}}
