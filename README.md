@@ -6,6 +6,7 @@ A calculated Langley or Halifax plan opens [Crater Light](https://coolcode.ca/ot
 
 <!-- coolcode:guide -->
 Pick a town and open the altitude chart. Jump to a target’s highest sample, compare 14 nights of Moon-down darkness or apply your balcony horizon. Open a fixed target in Sky Geometry to inspect its telescope coordinates and angles. Optional cloud forecasts send the selected coordinates to Open-Meteo.
+[Explain the Light](https://coolcode.ca/nightfinder/explain-the-light/) — A light crossed southern Ontario in about 16 seconds on November 19, 2022. From London it started high in the west and ended low in the east. Could it have been the space station?
 <!-- /coolcode:guide -->
 
 Open [Vancouver tonight](https://coolcode.ca/nightfinder/?community=Vancouver%2C+BC#sky-summary) or use the link below a calculated summary to share a public location and date. Recipients get the default lens and observing settings. The link omits private profiles and is unavailable for arbitrary coordinates. Tide & Dark can also open a plan at a public station using its station ID and date. Keep `web/tide-stations.mjs` aligned with [the Tide & Dark station list](https://github.com/jsdyer/tide-and-dark/blob/main/web/daylight-config.json).
@@ -75,3 +76,5 @@ Peggy’s Cove (Peggys Point lighthouse) and Stanley Park (approximate centre) a
 The existing saved-site profiles now retain their enabled/disabled obstruction state. Save a location with **Apply this obstruction profile** unchecked to keep coordinates without inventing a horizon. Older saved profiles load as enabled for backward compatibility. All named profiles stay in local browser storage and can be deleted.
 
 **Maximum forecast cloud** filters every candidate observing block, not just the previously selected best block. It requires uninterrupted hourly forecast coverage and checks the maximum hourly cloud amount, then chooses the eligible block with the highest minimum target clearance. Unloaded, missing, invalid or out-of-range forecast hours cannot qualify. Average cloud percentages in the light-window table are duration-weighted; no partial forecast is presented as complete. Forecasts are approximate, and low cloud cover does not guarantee transparency or seeing. No new keys, Worker route or scheduled collector is required.
+
+Rebuild the worked 2022 WJ1 case with python scripts/ontario_sky.py. Review the generated sky.json against the static transcript, SVG and pass intervals before publishing. This is a historical reconstruction, independent of current orbital elements.
