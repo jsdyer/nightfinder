@@ -39,4 +39,4 @@ const html = `<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><met
 mkdirSync(new URL(route, target), { recursive: true });
 writeFileSync(new URL(route + 'index.html', target), html);
 writeFileSync(new URL('sitemap.xml', target), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}</loc></url><url><loc>${base}${route}</loc></url></urlset>\n`);
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}</loc></url><url><loc>${base}${route}</loc></url><url><loc>${base}explain-the-light/</loc></url></urlset>\n`);
