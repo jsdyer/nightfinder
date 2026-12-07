@@ -6,7 +6,7 @@ A calculated Langley or Halifax plan opens [Crater Light](https://coolcode.ca/ot
 
 <!-- coolcode:guide -->
 Pick a town and open the altitude chart. Jump to a target’s highest sample, compare 14 nights of Moon-down darkness or apply your balcony horizon. Open a fixed target in Sky Geometry to inspect its telescope coordinates and angles. Optional cloud forecasts send the selected coordinates to Open-Meteo.
-[Explain the Light](https://coolcode.ca/nightfinder/explain-the-light/) — A light crossed southern Ontario in about 16 seconds on November 19, 2022. From London it started high in the west and ended low in the east. Could it have been the space station?
+Explain the Light — A light crossed southern Ontario in about 16 seconds on November 19, 2022. From London it started high in the west and ended low in the east. Could it have been the space station?
 <!-- /coolcode:guide -->
 
 Open [Vancouver tonight](https://coolcode.ca/nightfinder/?community=Vancouver%2C+BC#sky-summary) or use the link below a calculated summary to share a public location and date. Recipients get the default lens and observing settings. The link omits private profiles and is unavailable for arbitrary coordinates. Tide & Dark can also open a plan at a public station using its station ID and date. Keep `web/tide-stations.mjs` aligned with [the Tide & Dark station list](https://github.com/jsdyer/tide-and-dark/blob/main/web/daylight-config.json).
