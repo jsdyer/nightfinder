@@ -9,10 +9,10 @@
   <title>Canadian night sky and astrophotography planner · Nightfinder</title>
   <link rel="canonical" href="https://coolcode.ca/nightfinder/">
   <meta property="og:title" content="Nightfinder · Plan a night of astrophotography in Canada">
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="stylesheet" href="./style.css?v=observatory">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="stylesheet" href="./style.css?v=frame-1">
   <script defer src="./astronomy.js"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
-  <script type="module" src="./app.mjs?v=observatory"></script>
+  <script type="module" src="./app.mjs?v=frame-1"></script>
 </head>
 <body>
   <header class="mast">
@@ -20,7 +20,7 @@
       <nav><a class="brand" href="https://coolcode.ca/"><b>&gt;_</b> CoolCode.ca</a><span>Nightfinder</span></nav>
       <div class="hero">
         <div><p class="eyebrow">Nightfinder · Observing planner</p><h1>Canadian Night Sky Planner</h1>
-<p><a href="./explain-the-light/">Explain the Light</a></p>
+<p><a href="#satellite-camera" id="open-camera">Photograph a satellite</a> · <a href="./explain-the-light/">Explain the Light</a></p>
           <p>Find tonight’s dark hours, Moon phase and targets for stargazing or astrophotography.</p>
           <div class="sky-actions"><a href="#place-search">Choose your community</a><a href="#photo-place">Try a photography preset</a><a href="?photo_place=peggys-cove#sky-summary">See Peggy’s Cove tonight</a><a href="?community=Vancouver%2C+BC#sky-summary">See Vancouver tonight</a><a href="./canadian-dark-hours/">Compare summer and winter dark hours</a></div>
         </div>
@@ -36,6 +36,39 @@
     </div>
   </header>
   <main class="wrap">
+    <section class="panel" id="satellite-camera" aria-labelledby="camera-title" hidden>
+      <p><a href="#place-search">← Edit your site, date and horizon</a> · <a href="#sky-summary">Night sky planner</a></p>
+      <h2 id="camera-title" tabindex="-1">Photograph a satellite</h2>
+      <p>Frame a sunlit pass with a stationary camera. Try the Langley example, then use a location from your plan. Compare how much of the trail fits through different lenses.</p>
+      <div class="row"><button id="cam-demo" type="button">Langley ISS example</button><button id="cam-live" class="primary" type="button">Find passes for my plan</button></div>
+      <p class="muted" id="cam-location"></p>
+      <p id="cam-state" role="status"></p>
+      <div id="cam-controls" hidden>
+        <label>Sunlit window in local time<select id="cam-pass"></select></label>
+        <div id="cam-preview">
+          <div>
+            <svg id="cam-svg" viewBox="0 0 600 400" role="img" aria-label="Predicted satellite path through a fixed camera frame"></svg>
+            <p id="cam-how"></p>
+            <label>Aim at this instant on the pass <output id="cam-moment"></output><input type="range" id="cam-time" min="0" step="1" value="0"></label>
+          </div>
+          <div>
+            <label>Sensor<select id="cam-sensor"></select></label>
+            <label>Lens in mm<input id="cam-lens" type="number" min="6" max="6000" step="any" value="35"></label>
+            <div class="row" id="cam-lenses"><button>24</button><button>50</button><button>135</button><button>300</button></div>
+            <label>Exposure in seconds<input id="cam-seconds" min="0.1" max="120" type="number" step="any" value="10"></label>
+            <label>Orientation<select id="cam-rotate"><option value="0">Landscape</option><option value="90">Portrait</option><option value="track">Align with trail</option></select></label>
+            <p id="cam-stats" role="status"></p>
+          </div>
+        </div>
+      </div>
+      <p class="muted" id="cam-data"></p>
+      <details><summary>How this works and what stays private</summary>
+        <p>The example uses a fixed orbital estimate for Langley, BC (49.1044° N, 122.6607° W), with a 10° minimum and a clear horizon. Your plan uses its own lens, minimum altitude and enabled horizon plus clearance, at sea level. We check the first seven nights from the selected date, within the available orbital period. Brightness, Moon filters and clouds are excluded.</p>
+        <p>We look for sunlight on the object while the Sun is at least 6° below your horizon. Five-second samples identify candidate intervals. A finer calculation projects the track through an ideal rectilinear lens. A tripod stays fixed during the selected exposure. A manoeuvre or older orbit can shift the path outside a narrow frame. Recheck before going out.</p>
+        <p>Fetching the <a href="/satpasses/elements.json">Satellite Pass snapshot</a> sends no site coordinates or camera settings. <a href="/satpasses/">Satellite Pass</a> uses <a href="https://celestrak.org/NORAD/documentation/gp-data-formats.php">CelesTrak GP data</a>. Calculations use <a href="./vendor/SATELLITE-LICENSE.md">Satellite.js 6.0.1</a>. <a href="./iss-replay.json">Example orbit</a>.</p>
+      </details>
+    </section>
+    <div id="regular-plan">
     <section id="sky-summary" aria-labelledby="sky-title" tabindex="-1" hidden>
       <h2 id="sky-title">Night sky summary</h2>
       <p id="sky-zone" class="muted"></p>
@@ -139,6 +172,7 @@
     </div>
     <section class="panel"><h2>Light on the Moon</h2><p>Choose a named lunar crater and compare low-angle sunlight with the Moon’s height from Langley or Halifax.</p><a id="crater-light" href="https://coolcode.ca/otherworldnames/crater-light/?feature=1296">Open Crater Light for Copernicus</a></section>
     <details class="panel"><summary>How Nightfinder calculates the sky</summary><p>Charts run from local noon to the following noon. Dark intervals are calculated from the geometric Sun altitude crossing −18°. The Moon and planets use topocentric positions. Deep sky targets use J2000 equatorial coordinates transformed to the date of your observation. Target windows and peak times use samples every six minutes.</p><p>Framing uses the specified sensor and focal length with a rectilinear lens. Catalogued sizes are approximate and assume you can turn the camera. Obstructions use your supplied profile; narrow buildings and short gaps can fall between six-minute samples. Times are approximate and no atmospheric refraction is applied. Check terrain, light pollution and cloud separately before travelling.</p><p>Community centre coordinates and IANA time zones are adapted from <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Gazetteer edition <span id="edition"></span>. Local times use your browser’s time-zone rules with the <a href="https://news.gov.bc.ca/releases/2026AG0013-000209">March 2026 switch to year-round UTC−7</a> applied to America/Vancouver. Older browsers also get year-round UTC−6 after the 2026 spring change for <a href="https://www.alberta.ca/albertas-new-time-system-abt">Edmonton</a> and the <a href="https://www.gov.nt.ca/en/newsroom/northwest-territories-ends-seasonal-time-change">Northwest Territories</a>. Linked tide stations use the public coordinates in <a href="https://github.com/jsdyer/tide-and-dark/blob/main/web/daylight-config.json">Tide &amp; Dark’s station list</a>. Use custom coordinates for your exact observing site.</p><p><a href="https://github.com/cosinekitty/astronomy">Astronomy Engine 2.1.19 and MIT licence</a> · <a href="https://simbad.cds.unistra.fr/simbad/">SIMBAD catalogue</a> · <a href="https://weather.gc.ca/">Canadian weather</a></p></details>
+    </div>
   </main>
   <footer><div class="wrap"><span>CoolCode · Nightfinder</span><a href="/report/?tool=nightfinder">Report an issue</a><a href="https://github.com/jsdyer/nightfinder">Source code</a></div></footer>
 </body>

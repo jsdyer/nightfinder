@@ -546,3 +546,22 @@ window.addEventListener('load',loadPlan,{once:true});
 window.addEventListener('hashchange',()=>{
   if (new URLSearchParams(location.hash.slice(1)).has('lat')) loadPlan();
 });
+
+// A separate panel keeps the existing observing plan and its private inputs in place.
+async function switchCamera(){
+  const active=location.hash==='#satellite-camera';
+  $('regular-plan').hidden=active;
+  $('satellite-camera').hidden=!active;
+  if(active){
+    const {showCamera}=await import('./camera.mjs');
+    if(location.hash==='#satellite-camera'){
+      $('camera-title').focus({preventScroll:true});
+      $('satellite-camera').scrollIntoView();
+      await showCamera(current?.settings);
+    }
+  }else if(['#sky-summary','#place-search'].includes(location.hash)){
+    $(location.hash.slice(1)).scrollIntoView();
+  }
+}
+window.addEventListener('load',switchCamera,{once:true});
+window.addEventListener('hashchange',switchCamera);

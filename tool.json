@@ -1,7 +1,7 @@
 {
   "id": "nightfinder",
   "title": "Nightfinder",
-  "description": "Follow a target through the night, compare 14 nights of Moon-down darkness and plan a photo session around your local horizon.",
+  "description": "Follow a target through the night, compare Moon-down darkness and frame a satellite pass with your camera and local horizon.",
   "category": "field-kit",
   "tags": [
     "astronomy",
@@ -18,7 +18,10 @@
     "Moon separation",
     "Sky Geometry",
     "altitude",
-    "azimuth"
+    "azimuth",
+    "ISS",
+    "satellite trails",
+    "photography"
   ],
   "icon": "telescope",
   "url": "/nightfinder/",
@@ -27,7 +30,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Sun, Moon and target positions are calculated locally. Optional cloud forecasts come from Open-Meteo only when requested."
+    "detail": "Local calculations use Astronomy Engine and optional Satellite Pass orbit snapshots. Cloud requests send coordinates to Open-Meteo only when requested."
   },
   "use_cases": [
     {

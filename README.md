@@ -7,7 +7,18 @@ A calculated Langley or Halifax plan opens [Crater Light](https://coolcode.ca/ot
 <!-- coolcode:guide -->
 Pick a town and open the altitude chart. Jump to a target’s highest sample, compare 14 nights of Moon-down darkness or apply your balcony horizon. Open a fixed target in Sky Geometry to inspect its telescope coordinates and angles. Optional cloud forecasts send the selected coordinates to Open-Meteo.
 Explain the Light — A light crossed southern Ontario in about 16 seconds on November 19, 2022. From London it started high in the west and ended low in the east. Could it have been the space station?
+In Photograph a satellite, change the Langley ISS lens from 35 to 300 mm and watch the trail run out of frame. Choose Find passes for my plan to apply your location, date, lens and horizon.
 <!-- /coolcode:guide -->
+
+## [Photograph a satellite](https://coolcode.ca/nightfinder/#satellite-camera)
+
+The dated example uses a preserved ISS orbit from the [Satellite Pass snapshot](https://coolcode.ca/satpasses/elements.json) retrieved 13 December 2026 at 22:25 UTC. It models the morning of December 17 over Langley, BC. The example always selects the highest qualifying window first. This shows a calculated trail, independent of whether anyone photographed that pass.
+
+The plan button fetches the same public snapshot which Satellite Pass updates every four hours. It sends no coordinates. The solver uses Satellite Pass’s local SGP4 calculation, geometric sea-level observer, approximate Earth shadow and a solar elevation cutoff of −6°. It samples candidate windows about every five seconds for up to seven days from local noon, applies altitude and enabled obstruction filters, and marks estimates beyond seven days from the epoch. A window needs at least two adjacent qualifying samples. Timing and visibility can change. Clouds, lens distortion, Moon constraints, refraction and brightness are excluded.
+
+The aim slider centres a fixed rectilinear camera at one instant. For each predicted direction the projection divides its right and up components by its forward component, then scales by focal length and sensor dimensions. The exposure extends equally before and after the aim time. The projector samples outward at 250 ms intervals and bisects the first edge crossing to estimate continuous time in frame. The examples do not simulate brightness. Compare sensor formats at the same focal length or align the long edge to the apparent trail tangent.
+
+The SATELLITE-LICENSE file accompanies Satellite.js 6.0.1 in web/vendor, verified with the upstream satpasses/scripts/build.py package digest. When updating, regenerate the module and licence with that builder's vendor function and compare web/satellite-orbits.mjs with satpasses/web/orbits.mjs (Nightfinder additionally exports sampler). Keep the fixed Langley orbit for repeatability. The normal Nightfinder build and publication commands below include this view and tests.
 
 Open [Vancouver tonight](https://coolcode.ca/nightfinder/?community=Vancouver%2C+BC#sky-summary) or use the link below a calculated summary to share a public location and date. Recipients get the default lens and observing settings. The link omits private profiles and is unavailable for arbitrary coordinates. Tide & Dark can also open a plan at a public station using its station ID and date. Keep `web/tide-stations.mjs` aligned with [the Tide & Dark station list](https://github.com/jsdyer/tide-and-dark/blob/main/web/daylight-config.json).
 

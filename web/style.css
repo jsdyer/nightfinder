@@ -120,3 +120,16 @@ textarea:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .mast .sky-actions a{color:#b2f2ff}
 .mast .hero p:not(.eyebrow){font-size:1rem}
 @media(max-width:480px){.mast nav{flex-wrap:wrap;gap:.35rem}.mast .hero{align-items:stretch;flex-direction:column}}
+
+#cam-preview {display:grid;grid-template-columns: minmax(0,2fr) minmax(14rem,1fr); gap:1.25rem;margin-top:1rem}
+#cam-preview>div {min-width:0}
+#cam-preview label {margin-bottom:.8rem}
+#cam-time,#cam-pass,#cam-svg {width:100%;max-width:100%;display:block}
+#cam-svg {background:#0a1228;border:1px solid var(--border);border-radius:.6rem;margin-bottom:.65rem}
+#cam-lenses {gap:.4rem;margin-bottom:.7rem}
+#cam-lenses button {padding:.38rem .7rem}
+#cam-stats {font-variant-numeric:tabular-nums;color:var(--gold)}
+#cam-moment {font-family:var(--mono); color:#82e8df}
+#cam-state {overflow-wrap:anywhere}
+#open-camera {color:var(--gold);font-weight:650}
+@media(max-width:740px){#cam-preview{grid-template-columns:minmax(0,1fr)}}
