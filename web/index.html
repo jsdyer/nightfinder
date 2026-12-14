@@ -9,10 +9,10 @@
   <title>Canadian night sky and astrophotography planner · Nightfinder</title>
   <link rel="canonical" href="https://coolcode.ca/nightfinder/">
   <meta property="og:title" content="Nightfinder · Plan a night of astrophotography in Canada">
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="stylesheet" href="./style.css?v=frame-1">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="stylesheet" href="./style.css?v=session-2">
   <script defer src="./astronomy.js"></script>
   <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
-  <script type="module" src="./app.mjs?v=frame-1"></script>
+  <script type="module" src="./app.mjs?v=session-2"></script>
 </head>
 <body>
   <header class="mast">
@@ -156,10 +156,30 @@
       <section class="panel" id="sessions" aria-labelledby="session-heading">
         <h2 id="session-heading">Find an observing session</h2>
         <div class="fields">
+          <label>Inspect target <select id="session-target"></select></label>
           <label>Time on target <select id="duration"><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="90">90 minutes</option><option value="120">2 hours</option></select></label>
           <label>Maximum forecast cloud <select id="session-cloud"><option value="any">Ignore cloud forecast</option><option value="20">20% at every forecast hour</option><option value="40">40% at every forecast hour</option><option value="60">60% at every forecast hour</option></select></label>
           <label>Moon constraint <select id="moon-rule"><option value="any">Any Moon altitude</option><option value="down">Moon below the horizon</option></select></label>
         </div>
+        <section class="session-check" aria-labelledby="check-title">
+          <h3 id="check-title" tabindex="-1">Session check</h3>
+          <div aria-live="polite" aria-atomic="true">
+            <p id="check-message"></p>
+            <p id="check-geometry" hidden></p>
+            <p id="check-note"></p>
+          </div>
+          <div id="check-bands" aria-hidden="true"></div>
+          <p class="muted" id="check-caption"></p>
+          <div class="row">
+            <button class="primary" type="button" id="check-action" hidden></button>
+            <button type="button" id="check-inspect" hidden>Inspect start on altitude chart</button>
+          </div>
+          <details><summary>Read the intervals for each filter</summary>
+            <p>Each strip checks the two ends of every six-minute interval. Geometry combines the active sky filters without weather. Cloud limits check the full interval and require a forecast.</p>
+            <ul id="check-list"></ul>
+          </details>
+        </section>
+        <p><a href="?community=Langley%2C+BC&amp;date=2026-12-20&amp;target=M13#sessions">Try a short window in Langley</a> · With a 30° minimum, can you fit an hour on the Hercules Cluster?</p>
         <p class="muted">Each suggested block keeps the target above your minimum altitude and obstruction plus clearance, meets your Moon separation setting, and keeps the Sun below −18° at every six-minute sample. The highest minimum clearance above this combined cutoff wins for each target. An optional cloud limit requires a complete loaded forecast for the whole block; unknown hours are never treated as clear. Times include the local date and UTC offset.</p>
         <p id="session-status" role="status"></p><div class="scroll"><table><thead><tr><th>Target</th><th>Session start and end</th><th>Point at start</th><th>Lowest target altitude</th><th>Highest Moon altitude</th><th>Minimum Moon separation</th><th>Minimum clearance above cutoff</th><th>Forecast cloud</th></tr></thead><tbody id="session-rows"></tbody></table></div>
       </section>

@@ -6,6 +6,7 @@ A calculated Langley or Halifax plan opens [Crater Light](https://coolcode.ca/ot
 
 <!-- coolcode:guide -->
 Pick a town and open the altitude chart. Jump to a target’s highest sample, compare 14 nights of Moon-down darkness or apply your balcony horizon. Open a fixed target in Sky Geometry to inspect its telescope coordinates and angles. Optional cloud forecasts send the selected coordinates to Open-Meteo.
+In Find an observing session, try the Langley example. The Hercules Cluster clears the 30° cutoff in darkness for 42 sampled minutes. Switch the hour to 30 minutes, then inspect the start on the altitude chart.
 Explain the Light — A light crossed southern Ontario in about 16 seconds on November 19, 2022. From London it started high in the west and ended low in the east. Could it have been the space station?
 In Photograph a satellite, change the Langley ISS lens from 35 to 300 mm and watch the trail run out of frame. Choose Find passes for my plan to apply your location, date, lens and horizon.
 <!-- /coolcode:guide -->
@@ -58,6 +59,14 @@ Run `python3 scripts/build.py` to generate the site, then `node --test tests/*.t
 
 Astronomy Engine evaluates the Sun, Moon and planets. A small curated J2000 catalogue contains standard positions and approximate angular sizes for common imaging targets, with object designations searchable in [SIMBAD](https://simbad.cds.unistra.fr/simbad/). Positions use a geometric horizon and samples every six minutes. The session finder checks every sample including both ends, and retains the earliest block in an exact clearance tie. A session ends on the following local date when it crosses midnight. The export records the duration, Moon setting and UTC millisecond bounds of each recommendation. Dark intervals interpolate Sun altitude at −18°. Target windows use the altitude filter and a sampled dark period. Framing assumes a rectilinear lens and the ability to rotate the camera. Weather and actual terrain visibility need a separate check. Forecasts are linked from the app.
 
+
+## Checking a target’s session
+
+[Open the Langley example](https://coolcode.ca/nightfinder/?community=Langley%2C+BC&date=2026-12-20&target=M13#sessions). On the night beginning December 20, 2026, the default 30° minimum and darkness overlap for the Hercules Cluster from 06:18 to 07:00 the next morning. The six-minute grid cannot resolve a 45-minute opening exactly. Choose 30 minutes to recover a full session. Selecting the target in either the altitude chart or session panel keeps them in sync.
+
+A strip passes when both endpoint samples pass. The geometry row combines the active sky and horizon checks. The optional forecast row uses the same complete nearest-hour coverage rule as the table. Stripes show unknown coverage. Ignoring a forecast never implies clear skies. The suggested adjustment must produce a valid block using the existing session solver. It tries the closest shorter duration first, followed by a looser cloud rule, the Moon rules, minimum altitude and extra clearance in order. It never removes your obstruction profile or relaxes astronomical darkness. Applying a change preserves the coordinates and any forecast already loaded. If nothing passes and no single change helps, the closest failed interval is the full dark window with the fewest failed or unknown six-minute checks across the individual filters.
+
+Keep threshold options in the planner and session selects in web/index.html. Use multiples of six minutes for duration. The checker reads those options directly. Rebuild with the commands above after editing them.
 
 ## Added browser workflow
 

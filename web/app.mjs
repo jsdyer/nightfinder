@@ -1,3 +1,4 @@
+import {showCheck} from './session-view.mjs';
 import {geometryHome,geometryLink,readGeometry,nearestSample} from './geometry-link.mjs';
 import {parseHorizon,horizonAt,clearance,readProfiles} from './horizon.mjs';
 import {localFormatter} from './local-time.mjs';
@@ -38,7 +39,7 @@ function preset() {
   first = false;
 }
 
-function build() {
+function build(keepForecast = false) {
   if (!globalThis.Astronomy) throw new Error('Astronomy Engine did not load. Reload this page.');
   const zone = $('zone').value.trim();
   try {
@@ -91,9 +92,11 @@ function build() {
   current.darkNights = darknessFortnight(globalThis.Astronomy, settings);
   renderDarkNights();
   photoWindows = photographyWeek(globalThis.Astronomy, settings);
-  cloudHourly = null; cloudRequest++;
-  $('cloud-status').textContent = 'Solar windows are calculated locally. Cloud forecasts load only when requested.';
-  $('load-clouds').disabled = false;
+  if (!keepForecast) {
+    cloudHourly = null; cloudRequest++;
+    $('cloud-status').textContent = 'Solar windows are calculated locally. Cloud forecasts load only when requested.';
+    $('load-clouds').disabled = false;
+  }
   renderPhotography();
   const craterLink = new URL('https://coolcode.ca/otherworldnames/crater-light/');
   craterLink.searchParams.set('feature', '1296');
@@ -118,6 +121,7 @@ function build() {
   $('fov').textContent = degrees(current.frame.width) + ' × ' + degrees(current.frame.height);
   const previousTarget = $('target').value;
   $('target').replaceChildren(...current.targets.map(item => new Option(item.name, item.id)));
+  $('session-target').replaceChildren(...current.targets.map(item => new Option(item.name, item.id)));
   if (current.targets.some(target => target.id === previousTarget)) $('target').value = previousTarget;
   $('sky-title').textContent = settings.name + ' · night of ' + settings.date;
   const night = current.darkNights[0];
@@ -173,11 +177,35 @@ function renderDarkNights() {
   }));
 }
 
+function cloudFilter() {
+  const maximum=$('session-cloud').value;
+  return maximum==='any'?null:{maximum:Number(maximum),summary:window=>cloudSummary(cloudHourly,window)};
+}
+
+function renderCheck() {
+  if (!current) return;
+  showCheck(current, Number($('duration').value), $('moon-rule').value === 'down', cloudFilter(), change=>{
+    const control=$(change.id);
+    control.value=String(change.value);
+    // Only a single local geometry threshold changes. Never send a weather request.
+    if (control.form === $('planner')) build(true);
+    else renderSessions();
+    $('check-title').focus({preventScroll:true});
+    $('sessions').scrollIntoView({block:'start'});
+  }, index=>{
+    $('time').value=index;
+    graph();
+    $('time').focus({preventScroll:true});
+    $('altitude').scrollIntoView({block:'start'});
+  });
+}
+
 function renderSessions() {
   if (!current) return;
   const duration = Number($('duration').value), moonBelow = $('moon-rule').value === 'down';
   const maximum=$('session-cloud').value;
-  sessions = observingSessions(current, duration, moonBelow,maximum==='any'?null:{maximum:Number(maximum),summary:window=>cloudSummary(cloudHourly,window)});
+  sessions = observingSessions(current, duration, moonBelow,cloudFilter());
+  renderCheck();
   const stamp = localFormatter('en-CA', {timeZone: current.settings.zone, month: 'short', day: 'numeric',
     hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'shortOffset'});
   $('session-status').textContent = sessions.length
@@ -189,7 +217,7 @@ function renderSessions() {
     button.addEventListener('click', () => {
       $('target').value = session.id;
       $('time').value = session.startIndex;
-      renderTargets(); graph();
+      renderTargets(); renderCheck(); graph();
       $('time').focus();
     });
     row.insertCell().append(button);
@@ -262,6 +290,7 @@ function renderTargets() {
     control.addEventListener('click', () => {
       $('target').value = item.id;
       renderTargets();
+      renderCheck();
       graph();
       $('target').focus();
     });
@@ -428,7 +457,11 @@ $('planner').addEventListener('submit', event => {
     $('results').hidden = true;
   }
 });
-$('target').addEventListener('change', () => {renderTargets(); graph();});
+$('target').addEventListener('change', () => {renderTargets(); renderCheck(); graph();});
+$('session-target').addEventListener('change', () => {
+  $('target').value = $('session-target').value;
+  renderTargets(); renderCheck(); graph();
+});
 $('category').addEventListener('change', renderTargets);
 for (const id of ['duration','moon-rule','session-cloud']) $(id).addEventListener('change', renderSessions);
 $('time').addEventListener('input', graph);
@@ -534,8 +567,13 @@ function loadPlan() {
   try {
     openLinkedNight();
     build();
+    const target = new URLSearchParams(location.search).get('target');
+    if (!imported && current.targets.some(item=>item.id===target)) {
+      $('target').value=target;
+      renderTargets(); renderCheck(); graph();
+    }
     if (imported || location.hash==='#graph') $('altitude').scrollIntoView();
-    else if (['#sky-summary','#photography','#altitude'].includes(location.hash))
+    else if (['#sky-summary','#photography','#altitude','#sessions'].includes(location.hash))
       $(location.hash.slice(1)).scrollIntoView();
   } catch (error) {
     invalidatePlan();
