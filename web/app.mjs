@@ -3,12 +3,12 @@ import {geometryHome,geometryLink,readGeometry,nearestSample} from './geometry-l
 import {parseHorizon,horizonAt,clearance,readProfiles} from './horizon.mjs';
 import {localFormatter} from './local-time.mjs';
 import {bearing, dateAt, plan, observingSessions} from './model.mjs';
-import {locations, matchingLocations, regions, sourceDate} from './location-search.mjs';
+import {locations, matchingLocations, regions, sourceDate, programs, atlasLink} from './location-search.mjs?v=atlas';
 import {photoPlaces,photographyPresets} from './photo-places.mjs';
 import {photographyWeek, cloudForWindow, cloudSummary} from './photography.mjs';
 import {darknessFortnight, durationText} from './dark-nights.mjs';
 import {tideStations} from './tide-stations.mjs';
-import {capitals} from './capitals.mjs';
+import {capitals} from './capitals.mjs?v=atlas';
 const choices=photographyPresets(locations,tideStations);
 const $ = id => document.getElementById(id);
 let current = null;
@@ -80,7 +80,12 @@ function build(keepForecast = false) {
     : nearby ? 'Open ' + nearby.name + ' tides for this date' : 'Choose a coastal station in Tide & Dark for this date';
 
   // Share only known public sites. Private coordinates, horizons and camera settings stay local.
-  const place = community ? {community: community.display} : station ? {tide_station: station.id}
+  const atlas = atlasLink(community);
+  $('atlas').href = atlas.href;
+  $('atlas').textContent = atlas.text;
+  $('atlas-note').hidden = !community?.observatory;
+  const place = community?.observatory ? {observatory: community.observatory}
+    : community ? {community: community.display} : station ? {tide_station: station.id}
     : photoPlace ? {photo_place: photoPlace.id} : null;
   publicSite = Boolean(place);
   $('include-site').checked = false;
@@ -431,6 +436,7 @@ function invalidatePlan() {
   $('include-site').checked = false;
   $('geometry-link').href = geometryHome;
   $('share-night').removeAttribute('href');
+  $('atlas').removeAttribute('href');
   $('results').hidden = true;
   status('Settings changed. Choose Calculate sky to update the plan.');
 }
@@ -537,7 +543,7 @@ function useCommunity(community) {
 function openLinkedNight() {
   imported = readGeometry(location.hash);
   if (imported) {
-    const community = locations.find(p=>p.lat===imported.lat && p.lon===imported.lon && p.zone===imported.zone);
+    const community = locations.find(p=>!p.observatory && p.lat===imported.lat && p.lon===imported.lon && p.zone===imported.zone);
     if (community) useCommunity(community);
     else useCoastalPlace(imported,'Linked observing site');
     $('use-horizon').checked=false;
@@ -551,7 +557,11 @@ function openLinkedNight() {
   const station = tideStations.find(p => p.id === query.get('tide_station'));
   const capital = Object.hasOwn(capitals, query.get('capital')) && capitals[query.get('capital')];
   const community = capital || locations.find(p => p.display === query.get('community'));
-  if (photo) useCoastalPlace(photo, photo.name);
+  if (query.has('observatory')) {
+    const program = programs.find(p => p.observatory === query.get('observatory'));
+    if (!program) throw new Error('Unknown public program. Choose a location and calculate the sky.');
+    useCommunity(program);
+  } else if (photo) useCoastalPlace(photo, photo.name);
   else if (station) useCoastalPlace(station, stationName(station));
   else if (community) useCommunity(community);
   else if (['photo_place','tide_station','capital','community'].some(key => query.has(key))) {
@@ -567,7 +577,10 @@ function loadPlan() {
   try {
     openLinkedNight();
     build();
-    const target = new URLSearchParams(location.search).get('target');
+    const query = new URLSearchParams(location.search);
+    if (!imported && query.has('observatory') && location.hash === '#sky-summary')
+      $('sky-summary').focus({preventScroll:true});
+    const target = query.get('target');
     if (!imported && current.targets.some(item=>item.id===target)) {
       $('target').value=target;
       renderTargets(); renderCheck(); graph();

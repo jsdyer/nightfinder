@@ -1,4 +1,5 @@
 import {sites} from './model.mjs';
+import {observatories} from './observatories.mjs';
 import {places, sourceDate} from './geonames.mjs';
 
 export {sourceDate};
@@ -28,6 +29,29 @@ export const locations = options.map(([name, province, lat, lon, zone], id) => {
   const display = counts.get(label) > 1 ? label + ' (' + lat + ', ' + lon + ')' : label;
   return {id, name: label, display, province, lat, lon, zone, search: fold(name)};
 });
+
+// Append the program sites so existing community choices keep their indices.
+// Lookup and sharing use stable Atlas IDs, independent of either list's order.
+export const programs = observatories.map(([observatory, title, city, province, lat, lon, zone], offset) => {
+  const name = title + ' · ' + city;
+  const display = name + ', ' + province;
+  return {id:locations.length + offset, name:display, display, province, lat, lon, zone,
+    observatory, city:city + ', ' + province, title, search:fold(name)};
+});
+locations.push(...programs);
+
+export function atlasLink(place) {
+  const home = 'https://coolcode.ca/observatoryatlas/';
+  if (programs.includes(place)) return {
+    href:home + '#site-' + place.observatory, text:'Programs and access in Observatory Atlas →'
+  };
+  // Suggest a single unambiguous city match without sending a visitor's position.
+  const matches = locations.includes(place) ? programs.filter(program => program.city === place.name) : [];
+  if (matches.length === 1) return {
+    href:home + '#site-' + matches[0].observatory, text:matches[0].title + ' · visitor details in Observatory Atlas →'
+  };
+  return {href:home, text:'Find a public program in Observatory Atlas →'};
+}
 
 export function matchingLocations(query, province) {
   const term = fold(query);

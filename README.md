@@ -9,6 +9,7 @@ Pick a town and open the altitude chart. Jump to a target’s highest sample, co
 In Find an observing session, try the Langley example. The Hercules Cluster clears the 30° cutoff in darkness for 42 sampled minutes. Switch the hour to 30 minutes, then inspect the start on the altitude chart.
 Explain the Light — A light crossed southern Ontario in about 16 seconds on November 19, 2022. From London it started high in the west and ended low in the east. Could it have been the space station?
 In Photograph a satellite, change the Langley ISS lens from 35 to 300 mm and watch the trail run out of frame. Choose Find passes for my plan to apply your location, date, lens and horizon.
+Search for Trottier to see the sky at the Burnaby observatory. Open its Observatory Atlas card to check the program and access before visiting.
 <!-- /coolcode:guide -->
 
 ## [Photograph a satellite](https://coolcode.ca/nightfinder/#satellite-camera)
@@ -44,6 +45,14 @@ Public locations can travel with a fixed target. For a custom site, explicitly t
 The 14-night table intersects astronomical darkness (Sun centre below −18°) with the Moon’s centre below a zero-degree geometric horizon. Astronomy Engine finds the altitude crossings for each local noon-to-noon interval. The table distinguishes total overlap from the longest continuous stretch and links each night to the target planner. The JSON export includes every overlapping interval in UTC milliseconds. Times ignore clouds, refraction, terrain and the user’s target-specific visibility constraints.
 
 The [June and December 2027 comparison](https://coolcode.ca/nightfinder/canadian-dark-hours/) uses the same algorithm and supplies dated plans for all 13 provincial and territorial capitals.
+
+## Plan a public observatory night
+
+Search for a program or city in **Find a town or observatory**. Try [Trottier in Burnaby](https://coolcode.ca/nightfinder/?observatory=trottier#sky-summary). Change the date, calculate the sky and choose **Find a session** to compare targets. **Programs and access in Observatory Atlas** opens [the matching visit card](https://coolcode.ca/observatoryatlas/#site-trottier). Times use the approximate site coordinates and local time zone. The operator sets opening hours, weather cancellations and any limits on telescope use.
+
+The two tools exchange only a public program ID. The separate **Link to this place and date only** includes the selected date. A community with one listed program can link directly to its card while the calculation stays at the community centre. Custom sites and other choices link to the directory without a location. No visit to Atlas, cloud lookup or profile save happens automatically.
+
+The offline public list in `web/observatories.mjs` comes from [Observatory Atlas](https://github.com/jsdyer/observatoryatlas/blob/main/web/sites.json). For a reviewed update, run `node scripts/sync-observatories.mjs ../observatoryatlas/web/sites.json` from this checkout. Review the generated diff, including time zones, run the tests and build, then check the links both ways. Publish newly supported IDs here before enabling the links in Atlas. Keep the program IDs stable across updates. The script skips restricted entries and those with no verified time zone. Ordinary builds use the committed snapshot.
 
 ## Canadian place search
 

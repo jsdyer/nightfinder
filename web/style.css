@@ -79,6 +79,8 @@ main a,footer a{color:#94e9db}
 .stats dd{color:var(--gold)}
 #sky-idea{border-color:#5defd0}
 #share-night{display:inline-block;margin-bottom:1.2rem}
+.visit{margin:-.35rem 0 .75rem;font-size:.94rem;color:var(--muted)}
+#atlas{display:inline-block;padding:.5rem 0;color:var(--gold);font-weight:650}
 textarea{color:var(--text);background:var(--paper);border:1px solid #7387ae}
 textarea:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #altitude,#sessions,#photography,#dark-nights{scroll-margin-top:1rem}
