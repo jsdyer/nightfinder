@@ -1,0 +1,32 @@
+{
+  "id": "observatoryatlas",
+  "title": "Observatory Atlas",
+  "description": "Find Canadian observatories with public telescope nights, tours or online viewing. Check admission and booking before you go.",
+  "category": "field-kit",
+  "tags": [
+    "Canada",
+    "observatories",
+    "astronomy",
+    "telescopes",
+    "telescope nights",
+    "stargazing",
+    "public tours",
+    "visitor programs",
+    "observing",
+    "Minor Planet Center",
+    "MPC",
+    "online viewing",
+    "night sky",
+    "planetarium",
+    "radio astronomy"
+  ],
+  "icon": "telescope",
+  "url": "/observatoryatlas/",
+  "source": "https://github.com/jsdyer/observatoryatlas",
+  "hosting": "project",
+  "access": "browser",
+  "data_info": {
+    "mode": "reference",
+    "detail": "Visitor details come from observatory operators. Station codes come from the Minor Planet Center."
+  }
+}

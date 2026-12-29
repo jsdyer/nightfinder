@@ -78,7 +78,7 @@ test('public programs resolve by name, local date and stable Atlas ID', () => {
   assert.equal(matchingLocations('mont megantic', 'QC')[0].observatory, 'megantic');
   for (const site of programs) {
     assert.equal(locations[site.id], site);
-    assert.equal(atlasLink(site).href, 'https://coolcode.ca/observatoryatlas/#site-' + site.observatory);
+    assert.equal(atlasLink(site).href, 'https://coolcode.ca/nightfinder/observatoryatlas/#site-' + site.observatory);
     assert.ok(nightBounds('2027-06-21', site.zone).every(Number.isFinite));
     assert.ok(Math.abs(site.lat)<=90 && Math.abs(site.lon)<=180);
     assert.ok(!['anarchist','glenlea'].includes(site.observatory));
@@ -86,7 +86,7 @@ test('public programs resolve by name, local date and stable Atlas ID', () => {
 });
 
 test('an unambiguous community suggests its program, private or ambiguous locations stay generic', () => {
-  const home = 'https://coolcode.ca/observatoryatlas/';
+  const home = 'https://coolcode.ca/nightfinder/observatoryatlas/';
   assert.equal(atlasLink(matchingLocations('Halifax','NS')[0]).href, home+'#site-burke-gaffney');
   assert.equal(atlasLink(matchingLocations('Toronto','ON')[0]).href, home);
   assert.equal(atlasLink().href, home);

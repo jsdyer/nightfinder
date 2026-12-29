@@ -213,8 +213,15 @@ def main():
     expect(page.locator('#zone')).to_have_value('America/Vancouver')
     page.locator('#date').fill('2027-02-02')
     page.locator('#planner button[type=submit]').click()
-    atlas='https://coolcode.ca/observatoryatlas/'
+    atlas='https://coolcode.ca/nightfinder/observatoryatlas/'
     expect(page.locator('#atlas')).to_have_attribute('href',atlas+'#site-trottier')
+    card=browser.new_page(viewport={'width':355,'height':815})
+    card.goto(base+'observatoryatlas/#site-trottier')
+    expect(card.locator('body')).to_have_attribute('data-tool-id','observatoryatlas')
+    expect(card.locator('#site-name')).to_have_text('Trottier Observatory')
+    expect(card.locator('#sky')).to_have_attribute('href','https://coolcode.ca/nightfinder/?observatory=trottier#sky-summary')
+    expect(card.locator('#parent-tool')).to_have_attribute('href','/nightfinder/')
+    card.close()
     expect(page.locator('#atlas')).to_have_attribute('referrerpolicy','no-referrer')
     expect(page.locator('#share-night')).to_have_attribute('href','?observatory=trottier&date=2027-02-02#sky-summary')
     page.locator('#lat').fill('49.28345')

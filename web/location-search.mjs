@@ -41,7 +41,7 @@ export const programs = observatories.map(([observatory, title, city, province, 
 locations.push(...programs);
 
 export function atlasLink(place) {
-  const home = 'https://coolcode.ca/observatoryatlas/';
+  const home = 'https://coolcode.ca/nightfinder/observatoryatlas/';
   if (programs.includes(place)) return {
     href:home + '#site-' + place.observatory, text:'Programs and access in Observatory Atlas →'
   };

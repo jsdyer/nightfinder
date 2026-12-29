@@ -3,7 +3,7 @@ import {geometryHome,geometryLink,readGeometry,nearestSample} from './geometry-l
 import {parseHorizon,horizonAt,clearance,readProfiles} from './horizon.mjs';
 import {localFormatter} from './local-time.mjs';
 import {bearing, dateAt, plan, observingSessions} from './model.mjs';
-import {locations, matchingLocations, regions, sourceDate, programs, atlasLink} from './location-search.mjs?v=atlas';
+import {locations, matchingLocations, regions, sourceDate, programs, atlasLink} from './location-search.mjs?v=programs';
 import {photoPlaces,photographyPresets} from './photo-places.mjs';
 import {photographyWeek, cloudForWindow, cloudSummary} from './photography.mjs';
 import {darknessFortnight, durationText} from './dark-nights.mjs';

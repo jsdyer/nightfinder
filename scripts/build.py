@@ -7,6 +7,7 @@ from urllib.request import Request, urlopen
 import shutil
 import tarfile
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "2.1.19"
@@ -28,7 +29,10 @@ def main():
     shutil.copytree(ROOT / "web", target)
     (target / "astronomy.js").write_bytes(engine)
     subprocess.run(["node", str(ROOT / "scripts/dark-hours.mjs")], check=True)
-    print(f"Built Nightfinder with Astronomy Engine {VERSION}.")
+    section = ROOT / "merged" / "observatoryatlas"
+    subprocess.run([sys.executable, "scripts/build.py"], cwd=section, check=True)
+    shutil.copytree(section / "dist", target / "observatoryatlas", ignore=shutil.ignore_patterns(".nojekyll"))
+    print(f"Built Nightfinder and Observatory Atlas with Astronomy Engine {VERSION}.")
 
 
 if __name__ == "__main__":

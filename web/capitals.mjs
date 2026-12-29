@@ -1,4 +1,4 @@
-import { locations } from './location-search.mjs?v=atlas';
+import { locations } from './location-search.mjs?v=programs';
 
 const names = {
   AB: 'Edmonton', BC: 'Victoria', MB: 'Winnipeg', NB: 'Fredericton', NL: "St. John's",

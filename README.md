@@ -9,7 +9,7 @@ Pick a town and open the altitude chart. Jump to a target’s highest sample, co
 In Find an observing session, try the Langley example. The Hercules Cluster clears the 30° cutoff in darkness for 42 sampled minutes. Switch the hour to 30 minutes, then inspect the start on the altitude chart.
 Explain the Light — A light crossed southern Ontario in about 16 seconds on November 19, 2022. From London it started high in the west and ended low in the east. Could it have been the space station?
 In Photograph a satellite, change the Langley ISS lens from 35 to 300 mm and watch the trail run out of frame. Choose Find passes for my plan to apply your location, date, lens and horizon.
-Search for Trottier to see the sky at the Burnaby observatory. Open its Observatory Atlas card to check the program and access before visiting.
+Search for Trottier in Burnaby. Open the Observatory Atlas card to check dates, reservations and access. Choose Tonight’s sky on the card to see the Moon and darkness for that site.
 <!-- /coolcode:guide -->
 
 ## [Photograph a satellite](https://coolcode.ca/nightfinder/#satellite-camera)
@@ -48,11 +48,11 @@ The [June and December 2027 comparison](https://coolcode.ca/nightfinder/canadian
 
 ## Plan a public observatory night
 
-Search for a program or city in **Find a town or observatory**. Try [Trottier in Burnaby](https://coolcode.ca/nightfinder/?observatory=trottier#sky-summary). Change the date, calculate the sky and choose **Find a session** to compare targets. **Programs and access in Observatory Atlas** opens [the matching visit card](https://coolcode.ca/observatoryatlas/#site-trottier). Times use the approximate site coordinates and local time zone. The operator sets opening hours, weather cancellations and any limits on telescope use.
+Search for a program or city in **Find a town or observatory**. Try [Trottier in Burnaby](https://coolcode.ca/nightfinder/?observatory=trottier#sky-summary). Change the date, calculate the sky and choose **Find a session** to compare targets. **Programs and access in Observatory Atlas** opens [the matching visit card](https://coolcode.ca/nightfinder/observatoryatlas/#site-trottier). Times use the approximate site coordinates and local time zone. The operator sets opening hours, weather cancellations and any limits on telescope use.
 
-The two tools exchange only a public program ID. The separate **Link to this place and date only** includes the selected date. A community with one listed program can link directly to its card while the calculation stays at the community centre. Custom sites and other choices link to the directory without a location. No visit to Atlas, cloud lookup or profile save happens automatically.
+The two sections exchange only a public program ID. The separate **Link to this place and date only** includes the selected date. A community with one listed program can link directly to its card while the calculation stays at the community centre. Custom sites and other choices link to the directory without a location. No visit to Atlas, cloud lookup or profile save happens automatically.
 
-The offline public list in `web/observatories.mjs` comes from [Observatory Atlas](https://github.com/jsdyer/observatoryatlas/blob/main/web/sites.json). For a reviewed update, run `node scripts/sync-observatories.mjs ../observatoryatlas/web/sites.json` from this checkout. Review the generated diff, including time zones, run the tests and build, then check the links both ways. Publish newly supported IDs here before enabling the links in Atlas. Keep the program IDs stable across updates. The script skips restricted entries and those with no verified time zone. Ordinary builds use the committed snapshot.
+The offline public list in `web/observatories.mjs` comes from [Observatory Atlas](merged/observatoryatlas/web/sites.json). For a reviewed update, run `node scripts/sync-observatories.mjs` from this checkout. Review the generated diff, including time zones, run the tests and build, then check the links both ways. Publish any new IDs and their Atlas cards in the same release. Keep the program IDs stable across updates. The script skips restricted entries and those with no verified time zone. Ordinary builds use the committed snapshot.
 
 ## Canadian place search
 
@@ -107,3 +107,14 @@ The existing saved-site profiles now retain their enabled/disabled obstruction s
 **Maximum forecast cloud** filters every candidate observing block, not just the previously selected best block. It requires uninterrupted hourly forecast coverage and checks the maximum hourly cloud amount, then chooses the eligible block with the highest minimum target clearance. Unloaded, missing, invalid or out-of-range forecast hours cannot qualify. Average cloud percentages in the light-window table are duration-weighted; no partial forecast is presented as complete. Forecasts are approximate, and low cloud cover does not guarantee transparency or seeing. No new keys, Worker route or scheduled collector is required.
 
 Rebuild the worked 2022 WJ1 case with python scripts/ontario_sky.py. Review the generated sky.json against the static transcript, SVG and pass intervals before publishing. This is a historical reconstruction, independent of current orbital elements.
+
+## Observatory Atlas section
+
+[Open Observatory Atlas](https://coolcode.ca/nightfinder/observatoryatlas/) · [Source, inputs and refresh instructions](merged/observatoryatlas/README.md) · [Original revision](https://github.com/jsdyer/observatoryatlas/tree/735d1046c740e964fdb7650a7c998cce9dea5eb8)
+
+Maintain this section in `merged/observatoryatlas/`. The host publishes this section alongside its other pages. Existing URLs under `/observatoryatlas/` redirect to the same relative paths in the section. Keep its original counter ID, saved settings and data filenames so Nightfinder can report sections separately and together. The archived repository holds earlier commits. This section has no scheduled collector.
+
+```sh
+(cd merged/observatoryatlas && node --test tests/*.test.mjs && python3 -m unittest discover -s tests && python3 scripts/build.py && python3 tests/browser_smoke.py)
+python3 scripts/build.py
+```

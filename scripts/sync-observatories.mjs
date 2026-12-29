@@ -1,8 +1,7 @@
-// Manual snapshot from a reviewed Atlas checkout. No network or build-time dependency.
+// Manual snapshot from the reviewed Atlas section. No network required.
 import {readFileSync, writeFileSync} from 'node:fs';
 
-const file = process.argv[2];
-if (!file) throw new Error('Pass the path to the Observatory Atlas web/sites.json file');
+const file = process.argv[2] || new URL('../merged/observatoryatlas/web/sites.json', import.meta.url);
 const {sites, reviewed} = JSON.parse(readFileSync(file, 'utf8'));
 const seen = new Set();
 const rows = [];

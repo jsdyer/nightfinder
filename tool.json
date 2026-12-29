@@ -1,7 +1,7 @@
 {
   "id": "nightfinder",
   "title": "Nightfinder",
-  "description": "Follow a target through the night, compare Moon-down darkness and frame a satellite pass with your camera and local horizon.",
+  "description": "Find a public telescope night, track a target, compare Moon-down darkness or frame a satellite pass above your horizon.",
   "category": "field-kit",
   "tags": [
     "astronomy",
@@ -21,7 +21,20 @@
     "azimuth",
     "ISS",
     "satellite trails",
-    "photography"
+    "photography",
+    "Observatory Atlas",
+    "observatories",
+    "telescopes",
+    "telescope nights",
+    "stargazing",
+    "public tours",
+    "visitor programs",
+    "observing",
+    "Minor Planet Center",
+    "MPC",
+    "online viewing",
+    "planetarium",
+    "radio astronomy"
   ],
   "icon": "telescope",
   "url": "/nightfinder/",
@@ -30,12 +43,16 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Local calculations use Astronomy Engine and optional Satellite Pass orbit snapshots. Cloud requests send coordinates to Open-Meteo only when requested."
+    "detail": "Local calculations use Astronomy Engine and optional Satellite Pass orbit snapshots. Cloud requests send coordinates to Open-Meteo only when requested. Observatory Atlas uses operator listings and Minor Planet Center station codes."
   },
   "use_cases": [
     {
       "title": "Summer and winter dark hours in 13 Canadian capitals",
       "path": "canadian-dark-hours/"
+    },
+    {
+      "path": "observatoryatlas/",
+      "title": "Find a public observatory or telescope night"
     }
   ]
 }
