@@ -1,0 +1,33 @@
+{
+  "id": "explainthelight",
+  "title": "Explain the Light",
+  "description": "Check a light in the sky against fireball records, magnetic activity and dated satellite passes for your place and time.",
+  "category": "field-kit",
+  "tags": [
+    "night sky",
+    "meteor",
+    "fireball",
+    "aurora",
+    "northern lights",
+    "geomagnetic storm",
+    "Kp",
+    "satellite",
+    "ISS",
+    "astronomy",
+    "UFO",
+    "NASA",
+    "GFZ",
+    "Canada",
+    "sighting",
+    "JPL"
+  ],
+  "icon": "satellite",
+  "url": "/explainthelight/",
+  "source": "https://github.com/jsdyer/explainthelight",
+  "hosting": "project",
+  "access": "browser",
+  "data_info": {
+    "mode": "mixed",
+    "detail": "Check saved NASA/JPL fireballs, GFZ magnetic activity and CelesTrak orbit data with optional updates from CoolCode and NOAA."
+  }
+}

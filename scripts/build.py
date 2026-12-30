@@ -29,10 +29,11 @@ def main():
     shutil.copytree(ROOT / "web", target)
     (target / "astronomy.js").write_bytes(engine)
     subprocess.run(["node", str(ROOT / "scripts/dark-hours.mjs")], check=True)
-    section = ROOT / "merged" / "observatoryatlas"
-    subprocess.run([sys.executable, "scripts/build.py"], cwd=section, check=True)
-    shutil.copytree(section / "dist", target / "observatoryatlas", ignore=shutil.ignore_patterns(".nojekyll"))
-    print(f"Built Nightfinder and Observatory Atlas with Astronomy Engine {VERSION}.")
+    for slug in ("observatoryatlas", "explainthelight"):
+        section = ROOT / "merged" / slug
+        subprocess.run([sys.executable, "scripts/build.py"], cwd=section, check=True)
+        shutil.copytree(section / "dist", target / slug, ignore=shutil.ignore_patterns(".nojekyll"))
+    print(f"Built Nightfinder, Observatory Atlas and Explain the Light with Astronomy Engine {VERSION}.")
 
 
 if __name__ == "__main__":

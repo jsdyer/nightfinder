@@ -1,7 +1,7 @@
 {
   "id": "nightfinder",
   "title": "Nightfinder",
-  "description": "Find a public telescope night, track a target, compare Moon-down darkness or frame a satellite pass above your horizon.",
+  "description": "Plan a telescope night, track the Moon or satellites and check a light you saw against dated sky records.",
   "category": "field-kit",
   "tags": [
     "astronomy",
@@ -34,7 +34,21 @@
     "MPC",
     "online viewing",
     "planetarium",
-    "radio astronomy"
+    "radio astronomy",
+    "Explain the Light",
+    "explainthelight",
+    "meteor",
+    "fireball",
+    "aurora",
+    "northern lights",
+    "geomagnetic storm",
+    "Kp",
+    "satellite",
+    "UFO",
+    "NASA",
+    "GFZ",
+    "sighting",
+    "JPL"
   ],
   "icon": "telescope",
   "url": "/nightfinder/",
@@ -43,7 +57,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Local calculations use Astronomy Engine and optional Satellite Pass orbit snapshots. Cloud requests send coordinates to Open-Meteo only when requested. Observatory Atlas uses operator listings and Minor Planet Center station codes."
+    "detail": "Local Astronomy Engine calculations and saved JPL, GFZ and CelesTrak records. Optional updates use CoolCode and NOAA. Cloud forecasts send coordinates to Open-Meteo on request. Observatory Atlas uses operator listings and Minor Planet Center codes."
   },
   "use_cases": [
     {
@@ -53,6 +67,10 @@
     {
       "path": "observatoryatlas/",
       "title": "Find a public observatory or telescope night"
+    },
+    {
+      "path": "explainthelight/",
+      "title": "Check a sky sighting against fireballs, magnetic activity and satellite passes"
     }
   ]
 }

@@ -7,9 +7,10 @@ A calculated Langley or Halifax plan opens [Crater Light](https://coolcode.ca/ot
 <!-- coolcode:guide -->
 Pick a town and open the altitude chart. Jump to a target’s highest sample, compare 14 nights of Moon-down darkness or apply your balcony horizon. Open a fixed target in Sky Geometry to inspect its telescope coordinates and angles. Optional cloud forecasts send the selected coordinates to Open-Meteo.
 In Find an observing session, try the Langley example. The Hercules Cluster clears the 30° cutoff in darkness for 42 sampled minutes. Switch the hour to 30 minutes, then inspect the start on the altitude chart.
-Explain the Light — A light crossed southern Ontario in about 16 seconds on November 19, 2022. From London it started high in the west and ended low in the east. Could it have been the space station?
+In the Ontario reconstruction, a light crossed southern Ontario in about 16 seconds on November 19, 2022. From London it started high in the west and ended low in the east. Could it have been the space station?
 In Photograph a satellite, change the Langley ISS lens from 35 to 300 mm and watch the trail run out of frame. Choose Find passes for my plan to apply your location, date, lens and horizon.
 Search for Trottier in Burnaby. Open the Observatory Atlas card to check dates, reservations and access. Choose Tonight’s sky on the card to see the Moon and darkness for that site.
+Try the Manitoba flash in the sighting checker. The sensor peak came 11 seconds later. Change the direction to southwest to see why a time match alone cannot identify a light.
 <!-- /coolcode:guide -->
 
 ## [Photograph a satellite](https://coolcode.ca/nightfinder/#satellite-camera)
@@ -118,3 +119,17 @@ Maintain this section in `merged/observatoryatlas/`. The host publishes this sec
 (cd merged/observatoryatlas && node --test tests/*.test.mjs && python3 -m unittest discover -s tests && python3 scripts/build.py && python3 tests/browser_smoke.py)
 python3 scripts/build.py
 ```
+
+## Explain the Light
+
+[Open Explain the Light](https://coolcode.ca/nightfinder/explainthelight/?example=manitoba) · [Source, inputs and refresh instructions](merged/explainthelight/README.md) · [Original revision](https://github.com/jsdyer/explainthelight/tree/7d0a1d73986c6d82d90dc1847dc9b030f86705a0)
+
+Maintain this section in `merged/explainthelight/`. A push to the parent repository’s main branch publishes this section alongside the other tools. Old URLs under `/explainthelight/` redirect to their matching paths under `/nightfinder/explainthelight/`. The section keeps its original measurement ID, which rolls into Nightfinder totals.
+
+```sh
+(cd merged/explainthelight && node --test tests/*.test.mjs && python3 -m unittest discover -s tests && python3 scripts/build.py && python3 tests/browser_smoke.py)
+python3 scripts/build.py
+python3 -m unittest discover -s tests -p test_explainthelight_section.py
+```
+
+The [2022 WJ1 reconstruction](web/explain-the-light/) remains a separate Ontario case study at `/nightfinder/explain-the-light/`. The general checker uses its own saved editions, which can be updated independently in `merged/explainthelight/`. Keep both paths in `scripts/dark-hours.mjs`.
