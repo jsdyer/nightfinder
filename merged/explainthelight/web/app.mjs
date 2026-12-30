@@ -277,6 +277,8 @@ async function start() {
   for(const tag of editions)$('edition').add(new Option(tag,tag));
   for(const p of config.examples){
     const b=make('button',p.title);b.type='button';b.id='example-'+p.id;
+    // Wait for the selected archive to load before enabling presets.
+    b.disabled=true;
     b.addEventListener('click',async()=>{
       try{
         if(p.edition && val('edition')!==p.edition)await selectEdition(p.edition);
@@ -291,6 +293,7 @@ async function start() {
   const example=new URLSearchParams(location.search).get('example');
   const chosen=params??config.examples.find(p=>p.id===example)??config.examples[0];
   await selectEdition(chosen.edition??editions[0]);
+  for(const b of $('examples').querySelectorAll('button'))b.disabled=false;
   $('submit').disabled=false;
   $('form').addEventListener('submit',e=>{e.preventDefault();investigate(true);});
   $('form').addEventListener('input',e=>{

@@ -231,6 +231,28 @@ def main():
     page.goto(base+'?observatory=anarchist#sky-summary')
     expect(page.locator('#status')).to_contain_text('Unknown public program')
     expect(page.locator('#sky-summary')).to_be_hidden()
+    # Hold the first archive response until the example controls have appeared.
+    # A slow fetch must not reset a selected storm to the default Manitoba flash.
+    sight=browser.new_page(viewport={'width':390,'height':844})
+    sight.on('pageerror',lambda err:errors.append(str(err)))
+    held=[]
+    sight.route('**/explainthelight/editions/*.json', lambda route:held.append(route),times=1)
+    sight.goto(base+'explainthelight/')
+    storm=sight.locator('#example-storm')
+    expect(storm).to_be_visible()
+    expect(storm).to_be_disabled()
+    expect(sight.locator('#submit')).to_be_disabled()
+    assert len(held)==1
+    held[0].continue_()
+    storm.click()
+    expect(storm).to_have_attribute('aria-pressed','true')
+    expect(sight.locator('#magnetic')).to_contain_text('Kp 9 / 9')
+    expect(sight.locator('#site')).to_have_value('halifax')
+    sight.goto(base+'explainthelight/?example=storm#sighting=site=halifax')
+    expect(sight.locator('#placeholder')).to_contain_text('Incomplete shared sighting')
+    sight.get_by_text('Open the default example',exact=True).click()
+    expect(sight.locator('#fireball')).to_contain_text('11 s later')
+    sight.close()
     assert not errors,errors;browser.close()
   finally:server.shutdown();server.server_close()
  print('Nightfinder horizon/browser checks passed')
